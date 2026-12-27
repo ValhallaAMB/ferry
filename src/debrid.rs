@@ -732,7 +732,7 @@ pub fn set_link_password(url: &str, password: &str) {
     }
 }
 
-fn link_password(url: &str) -> Option<String> {
+pub fn link_password(url: &str) -> Option<String> {
     PASSWORDS.lock().ok()?.iter().find(|x| x.0 == url).map(|x| x.1.clone())
 }
 

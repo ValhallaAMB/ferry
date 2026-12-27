@@ -8,6 +8,7 @@ mod links;
 mod browser;
 mod debrid;
 mod drag;
+mod free;
 mod net;
 mod host;
 mod popup;
@@ -286,6 +287,24 @@ fn waiting_for(svc: &str) -> String {
     tr("Waiting for {}").replace("{}", svc)
 }
 
+/// What a download that hasn't started waits for.
+fn waiting_text(why: &str) -> String {
+    let left = |at: &str| at.parse::<u64>().unwrap_or(0).saturating_sub(history::now());
+    if why == "resolving" {
+        tr("Getting the link…")
+    } else if let Some(svc) = why.strip_prefix("slot:") {
+        waiting_for(svc)
+    } else if why == "free:queue" {
+        waiting_for(free::NAME)
+    } else if let Some(s) = why.strip_prefix("free:wait:").map(left).filter(|s| *s > 0) {
+        trf("1fichier: starts in {}", &[&eta(s)])
+    } else if let Some(s) = why.strip_prefix("free:busy:").map(left).filter(|s| *s > 0) {
+        trf("1fichier is busy · trying again in {}", &[&eta(s)])
+    } else {
+        tr("Queued")
+    }
+}
+
 fn to_row(i: &Item, selected: bool) -> TaskData {
     let st = state_of(i);
     let progress = progress_of(i);
@@ -293,9 +312,7 @@ fn to_row(i: &Item, selected: bool) -> TaskData {
         0 if i.error == "merging" => tr("Joining video and audio…"),
         0 if i.error == "converting" => tr("Converting audio…"),
         0 => tr("Downloading"),
-        1 if i.error == "resolving" => tr("Getting the link…"),
-        1 if i.error.starts_with("slot:") => waiting_for(&i.error[5..]),
-        1 => tr("Queued"),
+        1 => waiting_text(&i.error),
         2 => tr("Paused"),
         3 => {
             let e = error_text(&i.error);
@@ -377,6 +394,7 @@ pub(crate) fn source_of(i: &Item) -> String {
     match crate::debrid::Svc::from_id(&i.via) {
         Some(s) => s.name().to_string(),
         None if i.via == "video" => tr("Video"),
+        None if i.via == free::NAME => free::NAME.into(),
         None if !i.via.is_empty() => "Debrid".into(),
         None if i.torrent => "P2P".into(),
         None => String::new(),
@@ -436,9 +454,7 @@ fn details_of(s: &UiState) -> (Details, Option<String>) {
                 0 if i.error == "merging" => tr("Joining video and audio…"),
                 0 if i.error == "converting" => tr("Converting audio…"),
                 0 => tr("Downloading"),
-                1 if i.error == "resolving" => tr("Getting the link…"),
-                1 if i.error.starts_with("slot:") => waiting_for(&i.error[5..]),
-                1 => tr("Queued"),
+                1 => waiting_text(&i.error),
                 2 => tr("Paused"),
                 3 => trc("one download", "Failed"),
                 _ => done_text(i),
@@ -906,6 +922,9 @@ fn guess_name(url: &str) -> String {
     }
     if debrid::is_folder(url) {
         return debrid::folder_name(url);
+    }
+    if let Some(n) = free::link_name(url) {
+        return n;
     }
     let last = url.split(['?', '#']).next().unwrap_or(url);
     let last = last.trim_end_matches('/').rsplit('/').next().unwrap_or("");
@@ -1416,7 +1435,7 @@ fn next_password(ui: &AppWindow) {
     let error = |gid: &str| ST.with(|s| s.borrow().as_ref().and_then(|s| s.items.iter().chain(s.members.values().flatten()).find(|i| i.gid == gid).map(|i| i.error.clone())));
     let next = PW_ASKS.with(|q| {
         let mut q = q.borrow_mut();
-        q.retain(|g| error(g).is_some_and(|e| e == "resolving" || e.starts_with("link:")));
+        q.retain(|g| error(g).is_some_and(|e| e == "resolving" || e.starts_with("free:") || e.starts_with("link:")));
         let i = q.iter().position(|g| error(g).is_some_and(|e| e.starts_with("link:")))?;
         Some(q.remove(i))
     });
@@ -2456,7 +2475,7 @@ fn tree_of(s: &UiState, gid: &str) -> Option<(Vec<FRow>, Vec<DetailFile>)> {
                 let st = state_of(i);
                 let info = match st {
                     0 => format!("{}%", (progress_of(i) * 100.0).floor() as u32),
-                    1 if i.error == "resolving" => tr("link…"),
+                    1 if i.error == "resolving" || i.error.starts_with("free:") => tr("link…"),
                     1 => tr("queued"),
                     2 => tr("paused"),
                     3 => tr("failed"),
@@ -4081,7 +4100,7 @@ fn main() {
             // to get. No duplicate check: the page's address says nothing
             // about the file ("watch"), and yt-dlp never overwrites.
             let (vids, urls): (Vec<String>, Vec<String>) =
-                urls.into_iter().partition(|u| name.is_none() && video::installed() && video::candidate(u) && !aria2::debrid_candidate(u));
+                urls.into_iter().partition(|u| name.is_none() && video::installed() && video::candidate(u) && !aria2::needs_link(u));
             if !vids.is_empty() {
                 queue_videos(&ui, vids.into_iter().map(|url| VideoJob { url, dir: dir.clone(), sort, audio: None }).collect());
             }

@@ -59,6 +59,11 @@ pub fn request(method: &str, url: &str, bearer: Option<&str>, body: Option<&str>
     send(method, url, bearer, body, &Opts::default(), None)
 }
 
+/// One request with its own options, for a web page.
+pub fn send_with(method: &str, url: &str, body: Option<&str>, o: &Opts) -> Result<Response, String> {
+    send(method, url, None, body, o, None)
+}
+
 /// Asks for the first byte of a download the way the browser would (its
 /// cookies, page and user agent), to see whether the link works for someone
 /// other than the browser. Only the status and the headers are read.

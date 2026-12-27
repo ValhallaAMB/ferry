@@ -22,6 +22,24 @@ msgstr ""
 msgid "1 more download waiting after this one"
 msgstr ""
 
+msgid "1fichier asks for a captcha: download it from the browser"
+msgstr ""
+
+msgid "1fichier is busy · trying again in {}"
+msgstr ""
+
+msgid "1fichier keeps asking to wait: try again later"
+msgstr ""
+
+msgid "1fichier no longer has this file"
+msgstr ""
+
+msgid "1fichier only gives this file to its subscribers"
+msgstr ""
+
+msgid "1fichier: starts in {}"
+msgstr ""
+
 msgid "A file with this name exists"
 msgstr ""
 
@@ -440,6 +458,9 @@ msgid "Fast"
 msgstr ""
 
 msgid "Fast: every archive at once, with all the processor and memory 7-Zip wants (over a gigabyte for big 7z archives)."
+msgstr ""
+
+msgid "Ferry doesn't understand 1fichier's answer: download it from the browser"
 msgstr ""
 
 msgid "Ferry extension"

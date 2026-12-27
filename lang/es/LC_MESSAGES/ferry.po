@@ -1567,3 +1567,24 @@ msgstr "El navegador se abrió y pregunta si añadir Ferry: haz clic en «Añadi
 
 msgid "Open this file with the browser, then click “Add”:"
 msgstr "Abre este archivo con el navegador y haz clic en «Añadir»:"
+
+msgid "1fichier: starts in {}"
+msgstr "1fichier: empieza en {}"
+
+msgid "1fichier is busy · trying again in {}"
+msgstr "1fichier está ocupado · nuevo intento en {}"
+
+msgid "1fichier no longer has this file"
+msgstr "1fichier ya no tiene este archivo"
+
+msgid "1fichier only gives this file to its subscribers"
+msgstr "1fichier solo da este archivo a sus suscriptores"
+
+msgid "1fichier asks for a captcha: download it from the browser"
+msgstr "1fichier pide un captcha: descárgalo desde el navegador"
+
+msgid "Ferry doesn't understand 1fichier's answer: download it from the browser"
+msgstr "Ferry no entiende la respuesta de 1fichier: descárgalo desde el navegador"
+
+msgid "1fichier keeps asking to wait: try again later"
+msgstr "1fichier sigue pidiendo esperar: inténtalo más tarde"

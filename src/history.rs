@@ -48,6 +48,9 @@ pub struct Rec {
     /// The download folder before the torrent's own folders were added
     /// ("D:\Music" for "D:\Music\Album\Disc 1"). Empty = same as `dir`.
     pub base: String,
+    /// While its link is being asked for: the folder whose category
+    /// subfolder it will go in, once its name is known. Empty = none.
+    pub sort: String,
     /// Its archive, extracted: "ok:<folder>" or "err:<why>" (see extract.rs).
     pub extract: String,
     /// A video download (see video.rs): what to get, "a=0;h=1080;c=mp4;s=0".
@@ -112,6 +115,7 @@ fn rec_from(v: &Value) -> Option<Rec> {
         group: s("group"),
         group_name: s("group_name"),
         base: s("base"),
+        sort: s("sort"),
         extract: s("extract"),
         video: s("video"),
         prio: v.get("prio").and_then(|x| x.as_i64()).unwrap_or(0).clamp(-1, 1) as i8,
@@ -123,7 +127,7 @@ fn rec_to(r: &Rec) -> Value {
         "gid": r.gid, "url": r.url, "dir": r.dir, "out": r.out, "conns": r.conns,
         "added": r.added, "finished": r.finished, "name": r.name, "path": r.path,
         "total": r.total, "status": r.status, "error": r.error, "origin": r.origin,
-        "limit": r.limit, "held": r.held, "slot": r.slot, "tries": r.tries, "retry_at": r.retry_at, "select": r.select, "ask": r.ask, "via": r.via, "group": r.group, "group_name": r.group_name, "base": r.base, "extract": r.extract, "video": r.video, "prio": r.prio,
+        "limit": r.limit, "held": r.held, "slot": r.slot, "tries": r.tries, "retry_at": r.retry_at, "select": r.select, "ask": r.ask, "via": r.via, "group": r.group, "group_name": r.group_name, "base": r.base, "sort": r.sort, "extract": r.extract, "video": r.video, "prio": r.prio,
     })
 }
 

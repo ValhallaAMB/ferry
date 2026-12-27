@@ -92,6 +92,8 @@ pub enum Cmd {
     Resolved { ph: String, job: Job, outcome: crate::debrid::Outcome },
     /// How many downloads run at the same time.
     SetParallel(u32),
+    /// 1fichier's page answered for a link in the list (see free.rs).
+    Free(String, Result<(crate::free::Page, String), String>),
     /// Speed limit for everything, in bytes per second (0 = none).
     SetLimit(u64),
     /// Speed limit for these downloads, in bytes per second (0 = none).
@@ -914,6 +916,12 @@ pub(crate) fn debrid_candidate(url: &str) -> bool {
     crate::debrid::active() && (l.starts_with("http://") || l.starts_with("https://") || l.starts_with("magnet:")) && crate::debrid::wants(url)
 }
 
+/// Does this link lead to another one, asked for before downloading (and
+/// again when that one no longer works)?
+pub(crate) fn needs_link(url: &str) -> bool {
+    debrid_candidate(url) || crate::free::handles(url)
+}
+
 /// An id for a row aria2 doesn't know. With the time in it: one from before
 /// a restart may still be in the list, and the same id would replace it.
 fn own_id(prefix: &str) -> String {
@@ -923,7 +931,11 @@ fn own_id(prefix: &str) -> String {
 
 /// A name for a link until the service gives one.
 fn link_name(url: &str) -> String {
-    if crate::debrid::is_folder(url) { crate::debrid::folder_name(url) } else { name_from_url(url) }
+    if crate::debrid::is_folder(url) {
+        crate::debrid::folder_name(url)
+    } else {
+        crate::free::link_name(url).unwrap_or_else(|| name_from_url(url))
+    }
 }
 
 /// Shows the link as "Getting link…" and asks the services in the background.
@@ -942,6 +954,7 @@ fn start_resolve(hist: &mut History, me: &Sender<Cmd>, job: Job) {
         status: "resolving".into(),
         group: job.group.as_ref().map(|g| g.0.clone()).unwrap_or_default(),
         group_name: job.group.as_ref().map(|g| g.1.clone()).unwrap_or_default(),
+        sort: job.sort_base.clone().unwrap_or_default(),
         ..Default::default()
     });
     resolve_again(me, ph, job);
@@ -968,6 +981,10 @@ fn debrid_retry_ok(r: &Rec) -> bool {
 
 /// Asks the services in the background for the link behind `ph`.
 fn resolve_again(me: &Sender<Cmd>, ph: String, job: Job) {
+    if !debrid_candidate(&job.url) && crate::free::handles(&job.url) {
+        let _ = me.send(Cmd::Resolved { ph, job, outcome: crate::debrid::Outcome::NotHandled });
+        return;
+    }
     let me = me.clone();
     let last = DEBRID_TRIES.lock().ok().and_then(|d| d.iter().find(|x| x.0 == job.url).map(|x| x.2.clone())).unwrap_or_default();
     std::thread::spawn(move || {
@@ -1003,7 +1020,7 @@ fn job_of(r: &Rec) -> Job {
         conns: r.conns,
         overwrite: false,
         paused: false,
-        sort_base: None,
+        sort_base: (!r.sort.is_empty()).then(|| r.sort.clone()),
         torrent: None,
         want: vec![],
         via: String::new(),
@@ -1104,6 +1121,218 @@ fn add_links(a: &Aria2, hist: &mut History, job: &Job, links: Vec<crate::debrid:
 fn group_job(job: &mut Job, ph: &str, name: &str, links: usize) {
     if job.group.is_none() && links > 1 {
         job.group = Some((format!("{ph}-{:x}", now()), name.to_string()));
+    }
+}
+
+/// Where a free download from 1fichier is (see free.rs).
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Step {
+    /// Waiting for the ones before it: one at a time.
+    Queued,
+    /// Its page is being asked.
+    Asking,
+    /// Its form can be sent then (Unix seconds).
+    Form(u64),
+    /// 1fichier can't now: its page is asked again then.
+    Again(u64),
+    /// Paused by the user.
+    Parked,
+}
+
+/// Links of 1fichier on their way to a download: row, job, where it is and
+/// how many times its form was answered with another wait. Worker thread only.
+type Free = (String, Job, Step, u32);
+thread_local! {
+    static FREE: std::cell::RefCell<Vec<Free>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// How many downloads run at once: a free link works only if it's used at
+/// once, so it's asked for when one more can start.
+static PARALLEL: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(3);
+
+/// A link of 1fichier that no service took: to its own queue, in its row.
+fn free_add(hist: &mut History, ph: &str, job: Job) {
+    let step = if job.paused { Step::Parked } else { Step::Queued };
+    let Some(r) = hist.get_mut(ph) else { return };
+    r.via = crate::free::NAME.into();
+    r.status = if job.paused { "parked" } else { "resolving" }.into();
+    r.error = "free:queue".into();
+    r.conns = 1;
+    hist.touch();
+    FREE.with(|f| {
+        let mut f = f.borrow_mut();
+        f.retain(|x| x.0 != ph);
+        f.push((ph.to_string(), job, step, 0));
+    });
+}
+
+/// Asks the page of a link in the background.
+fn free_ask(me: &Sender<Cmd>, ph: &str, url: &str, send: bool) {
+    let (me, ph, url) = (me.clone(), ph.to_string(), url.to_string());
+    std::thread::spawn(move || {
+        let r = crate::free::ask(&url, send, crate::debrid::link_password(&url).as_deref());
+        let _ = me.send(Cmd::Free(ph, r));
+    });
+}
+
+/// 1fichier's queue moves on: one link at a time, from its page to the end of
+/// the download, high priority first.
+fn free_turn(hist: &mut History, status: &HashMap<String, String>, me: &Sender<Cmd>) {
+    FREE.with(|f| {
+        let mut f = f.borrow_mut();
+        f.retain(|x| hist.get(&x.0).is_some_and(|r| matches!(r.status.as_str(), "resolving" | "parked")));
+        if f.is_empty() || crate::schedule::closed_now() || asleep() {
+            return;
+        }
+        let t = now();
+        if let Some(x) = f.iter_mut().find(|x| !matches!(x.2, Step::Queued | Step::Parked)) {
+            let send = match x.2 {
+                Step::Form(at) if t >= at => {
+                    if status.values().filter(|s| *s == "active").count() >= PARALLEL.load(std::sync::atomic::Ordering::Relaxed) {
+                        return;
+                    }
+                    true
+                }
+                Step::Again(at) if t >= at => false,
+                _ => return,
+            };
+            x.2 = Step::Asking;
+            free_ask(me, &x.0, &x.1.url, send);
+            return;
+        }
+        // One of its files is still downloading.
+        if hist.recs.iter().any(|r| r.via == crate::free::NAME && matches!(r.status.as_str(), "active" | "waiting")) {
+            return;
+        }
+        let prio = |x: &Free| hist.get(&x.0).map_or(0, |r| r.prio);
+        let next = f.iter().enumerate().filter(|(_, x)| x.2 == Step::Queued).min_by_key(|(i, x)| (-prio(x), *i)).map(|(i, _)| i);
+        if let Some(i) = next {
+            f[i].2 = Step::Asking;
+            free_ask(me, &f[i].0, &f[i].1.url, false);
+            if let Some(r) = hist.get_mut(&f[i].0) {
+                r.error.clear();
+            }
+        }
+    });
+}
+
+/// 1fichier's page answered.
+fn free_answer(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &Sender<Cmd>, ph: String, r: Result<(crate::free::Page, String), String>) {
+    use crate::free::Page;
+    // Paused or removed in the meantime: the answer is worth nothing.
+    let Some((mut job, waits)) = FREE.with(|f| f.borrow().iter().find(|x| x.0 == ph && x.2 == Step::Asking).map(|x| (x.1.clone(), x.3))) else { return };
+    let Some(old) = hist.get(&ph).cloned() else { return };
+    let step = |s: Step, waits: u32| {
+        FREE.with(|f| {
+            if let Some(x) = f.borrow_mut().iter_mut().find(|x| x.0 == ph) {
+                (x.2, x.3) = (s, waits);
+            }
+        })
+    };
+    let leave = || FREE.with(|f| f.borrow_mut().retain(|x| x.0 != ph));
+    let show = |hist: &mut History, name: &str, error: String| {
+        if let Some(r) = hist.get_mut(&ph) {
+            if !name.is_empty() && (r.out.is_empty() || r.out == crate::guess_name(&r.origin)) {
+                r.name = name.to_string();
+            }
+            r.error = error;
+        }
+        hist.touch();
+    };
+    let t = now();
+    match r {
+        // Its form keeps being answered with another wait.
+        Ok((Page::Wait(_), _)) if waits >= 5 => {
+            leave();
+            handle(a, hist, status, me, Cmd::Resolved { ph, job, outcome: crate::debrid::Outcome::Failed(crate::tr("1fichier keeps asking to wait: try again later")) });
+        }
+        Ok((Page::Wait(s), name)) => {
+            let at = t + s + 2;
+            step(Step::Form(at), waits + 1);
+            show(hist, &name, format!("free:wait:{at}"));
+        }
+        Ok((Page::Busy(s), name)) => {
+            let at = t + s;
+            step(Step::Again(at), 0);
+            show(hist, &name, format!("free:busy:{at}"));
+        }
+        Ok((Page::Link(url), name)) => {
+            leave();
+            hist.remove(&ph);
+            job.via = crate::free::NAME.into();
+            let name = if name.is_empty() && old.name != link_name(&job.url) { old.name.clone() } else { name };
+            let l = crate::debrid::Link { url: url.clone(), name, size: 0, svc: None, path: String::new(), chunks: 1 };
+            if !go_on_with(a, hist, &job, &old, &l) {
+                add_links(a, hist, &job, vec![l]);
+            }
+            // It works for a short while: before anything else that waits.
+            if let Some(gid) = hist.recs.iter().find(|r| r.url == url).map(|r| r.gid.clone()) {
+                let _ = a.call("aria2.changePosition", vec![json!(gid), json!(0), json!("POS_SET")]);
+            }
+        }
+        Ok((Page::Direct, _)) => {
+            leave();
+            hist.remove(&ph);
+            // The guessed name says nothing of the file: the server gives it.
+            let out = if job.out == crate::guess_name(&job.url) { "" } else { &job.out };
+            add_one(a, hist, &job.url, &job.dir, out, job.conns, job.overwrite, job.paused, "", None);
+        }
+        Ok((Page::No(why), _)) => {
+            leave();
+            handle(a, hist, status, me, Cmd::Resolved { ph, job, outcome: crate::debrid::Outcome::Failed(crate::tr(why)) });
+        }
+        // No connection: again in a while, as any other download.
+        Err(_) if just_woke() || old.tries < RETRIES.load(std::sync::atomic::Ordering::Relaxed) => {
+            leave();
+            let tries = old.tries + u32::from(!just_woke());
+            hist.insert(Rec { status: "error".into(), error: "retry".into(), finished: t, retry_at: t + (5u64 << tries.min(6)), tries, ..old });
+        }
+        Err(e) => {
+            leave();
+            handle(a, hist, status, me, Cmd::Resolved { ph, job, outcome: crate::debrid::Outcome::Failed(e) });
+        }
+    }
+}
+
+/// Pause: those of 1fichier still waiting for their link.
+fn free_pause(hist: &mut History, gids: &[String]) {
+    for g in gids {
+        let Some(r) = hist.get_mut(g).filter(|r| r.via == crate::free::NAME && r.status == "resolving") else { continue };
+        r.status = "parked".into();
+        r.error = "free:queue".into();
+        FREE.with(|f| {
+            if let Some(x) = f.borrow_mut().iter_mut().find(|x| &x.0 == g) {
+                (x.2, x.3) = (Step::Parked, 0);
+            }
+        });
+        hist.touch();
+    }
+}
+
+/// Resume: back to 1fichier's queue. Also one paused halfway: its link worked
+/// only once, and a new one goes on from where it stopped.
+fn free_resume(hist: &mut History, status: &HashMap<String, String>, me: &Sender<Cmd>, gids: &[String]) {
+    for g in gids {
+        let Some(r) = hist.get(g).filter(|r| r.via == crate::free::NAME).cloned() else { continue };
+        if r.status == "parked" {
+            let known = FREE.with(|f| {
+                let mut f = f.borrow_mut();
+                let x = f.iter_mut().find(|x| &x.0 == g);
+                x.map(|x| {
+                    x.2 = Step::Queued;
+                    x.1.paused = false;
+                })
+            });
+            if let Some(r) = hist.get_mut(g) {
+                r.status = "resolving".into();
+            }
+            if known.is_none() {
+                resolve_again(me, g.clone(), job_of(&r));
+            }
+            hist.touch();
+        } else if r.status == "paused" && status.get(g).is_some_and(|s| s == "paused") {
+            renew(hist, me, r);
+        }
     }
 }
 
@@ -1274,7 +1503,7 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                     // Without a service it would only download a web page.
                     let gid = own_id("fol");
                     failed(hist, gid, &u, &dir, link_name(&u), conns, crate::debrid::no_folder_service());
-                } else if debrid_candidate(&u) {
+                } else if needs_link(&u) {
                     let job = Job { url: u, dir: dir.clone(), out, conns, overwrite, paused, sort_base: sort_base.clone(), torrent: None, want: vec![], via: String::new(), packed: None, group: None };
                     start_resolve(hist, me, job);
                 } else {
@@ -1285,8 +1514,12 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
         Cmd::Resolved { ph, job, outcome } => {
             // Removed from the list while we waited: forget it.
             let Some(old) = hist.get(&ph).cloned() else { return };
-            hist.remove(&ph);
             use crate::debrid::Outcome;
+            if matches!(outcome, Outcome::NotHandled) && job.torrent.is_none() && crate::free::handles(&job.url) {
+                free_add(hist, &ph, job);
+                return;
+            }
+            hist.remove(&ph);
             // A new link for one that came from a service, and none answered:
             // the hoster's page itself is not the file.
             let unanswered = matches!(outcome, Outcome::NotHandled) && !old.via.is_empty() && job.torrent.is_none() && !job.url.to_ascii_lowercase().starts_with("magnet:");
@@ -1365,9 +1598,12 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                         }
                     }
                     let (group, group_name) = job.group.clone().unwrap_or_default();
+                    // 1fichier's page may have said the file's name.
+                    let free = old.via == crate::free::NAME;
+                    let name = if free && !old.name.is_empty() { old.name.clone() } else if job.out.is_empty() { link_name(&job.url) } else { job.out.clone() };
                     crate::notify::finished(vec![crate::notify::Notice {
                         gid: ph.clone(),
-                        name: if job.out.is_empty() { link_name(&job.url) } else { job.out.clone() },
+                        name: name.clone(),
                         path: String::new(),
                         ok: false,
                         error: e.clone(),
@@ -1382,17 +1618,21 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                         conns: job.conns,
                         added: t,
                         finished: t,
-                        name: if job.out.is_empty() { link_name(&job.url) } else { job.out },
+                        name,
+                        via: if free { old.via } else { String::new() },
                         status: "error".into(),
                         error: e,
                         group,
                         group_name,
+                        sort: job.sort_base.unwrap_or_default(),
                         ..Default::default()
                     });
                 }
             }
         }
+        Cmd::Free(ph, r) => free_answer(a, hist, status, me, ph, r),
         Cmd::Pause(gids) => {
+            free_pause(hist, &gids);
             for g in &gids {
                 // Paused by hand: nothing else starts it again.
                 if let Some(r) = hist.get_mut(g).filter(|r| r.slot || r.held) {
@@ -1411,6 +1651,7 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             }
         }
         Cmd::Resume(gids) => {
+            free_resume(hist, status, me, &gids);
             // A cached magnet whose files weren't picked: ask now (asking the
             // service again first if its links are gone).
             for g in &gids {
@@ -1436,7 +1677,7 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             }
             let calls: Vec<_> = gids
                 .iter()
-                .filter(|g| st(g) == "paused" && !hist.get(g).is_some_and(|r| r.slot))
+                .filter(|g| st(g) == "paused" && !hist.get(g).is_some_and(|r| r.slot || r.status == "resolving"))
                 .map(|g| ("aria2.unpause", vec![json!(g)]))
                 .collect();
             if !calls.is_empty() {
@@ -1539,14 +1780,15 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                     handle(a, hist, status, me, Cmd::Add { urls: vec![r.url.clone()], name: None, conns: r.conns, dir: r.dir.clone(), overwrite: false, paused: false, sort_base: None });
                     continue;
                 }
-                // A folder that had no service to read it.
-                if r.origin.is_empty() && crate::debrid::is_folder(&r.url) {
+                // A folder that had no service to read it, or a page of
+                // 1fichier downloaded as if it were the file.
+                if r.origin.is_empty() && (crate::debrid::is_folder(&r.url) || crate::free::handles(&r.url)) {
                     handle(a, hist, status, me, Cmd::Add { urls: vec![r.url.clone()], name: None, conns: r.conns, dir: r.dir.clone(), overwrite: false, paused: false, sort_base: None });
                     continue;
                 }
                 // Debrid links expire: ask the service again for a fresh one
                 // (for one file of a magnet, only that file).
-                if !r.origin.is_empty() && debrid_candidate(&r.origin) {
+                if !r.origin.is_empty() && needs_link(&r.origin) {
                     renew(hist, me, Rec { tries: 0, ..r });
                 } else if let Some(gid) = add_again(a, hist, &r) {
                     if let Some(n) = hist.get_mut(&gid) {
@@ -1558,6 +1800,7 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             }
         }
         Cmd::SetParallel(n) => {
+            PARALLEL.store(n.clamp(1, 10) as usize, std::sync::atomic::Ordering::Relaxed);
             let _ = a.call("aria2.changeGlobalOption", vec![json!({"max-concurrent-downloads": n.clamp(1, 10).to_string()})]);
         }
         Cmd::SetLimit(n) => {
@@ -2335,7 +2578,7 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
             shares.insert(it.gid.clone(), (it.up_speed, it.up_len, it.connections));
         }
         // Its failed try, kept while the service gives a new link.
-        if rec.status == "resolving" {
+        if matches!(rec.status.as_str(), "resolving" | "parked") {
             continue;
         }
         let was_final = rec.is_final();
@@ -2374,8 +2617,8 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
                 && !was_final
                 && refused(&it.error)
                 && tries > 0
-                && debrid_candidate(&rec.origin)
-                && (rec.tries == 0 || t.saturating_sub(rec.added) > 600);
+                && needs_link(&rec.origin)
+                && (rec.tries == 0 || (rec.via == crate::free::NAME && rec.tries < tries) || t.saturating_sub(rec.added) > 600);
             let again = again || expired;
             if again {
                 rec.retry_at = t + (5u64 << rec.tries.min(6));
@@ -2439,7 +2682,7 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
     let present: HashSet<&str> = live.iter().map(|i| i.gid.as_str()).collect();
     let mut lost = false;
     for r in hist.recs.iter_mut() {
-        if !r.is_final() && r.status != "resolving" && r.status != "choosing" && !crate::video::is_video(&r.gid) && !present.contains(r.gid.as_str()) {
+        if !r.is_final() && !matches!(r.status.as_str(), "resolving" | "choosing" | "parked") && !crate::video::is_video(&r.gid) && !present.contains(r.gid.as_str()) {
             r.status = "error".into();
             r.error = "interrupted".into();
             r.finished = t;
@@ -2462,12 +2705,12 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
     let down = down + videos.iter().map(|v| v.speed).sum::<u64>();
     items.extend(videos);
     // Links a debrid service is still working on.
-    items.extend(hist.recs.iter().filter(|r| r.status == "resolving").map(|r| Item {
+    items.extend(hist.recs.iter().filter(|r| matches!(r.status.as_str(), "resolving" | "parked")).map(|r| Item {
         gid: r.gid.clone(),
         name: r.name.clone(),
-        status: "waiting".into(),
+        status: if r.status == "parked" { "paused" } else { "waiting" }.into(),
         dir: r.dir.clone(),
-        error: "resolving".into(),
+        error: if r.error.starts_with("free:") { r.error.clone() } else { "resolving".into() },
         url: r.origin.clone(),
         via: r.via.clone(),
         prio: r.prio,
@@ -2792,6 +3035,7 @@ pub fn run_worker(
             hold(&a, &mut hist, &status);
         }
         slots(&a, &mut hist, &status);
+        free_turn(&mut hist, &status, &me);
         if !asleep() {
             retry_due(&a, &mut hist, &me);
         }
