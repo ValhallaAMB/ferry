@@ -163,6 +163,7 @@ Add your API keys in *Settings → Debrid*. They're stored encrypted on your PC 
 | A **magnet or `.torrent`** | Cached ones come straight from the service; the rest go peer to peer. Can be switched off |
 | A **folder** (MEGA, 1fichier, MediaFire, Rapidgator, Turbobit) | Read through Real-Debrid or AllDebrid; you pick which files to download |
 | A link with a **password** | Ferry asks for it and tries again |
+| A **1fichier** file, with no service that takes it | Downloads **for free, without an account**: Ferry waits out 1fichier's countdown, one file at a time |
 
 > [!NOTE]
 > Debrid-Link, folder links and link passwords are new and were tested against simulated services, not real accounts. If one fails for you, [open an issue](https://github.com/xjuanfxx/ferry/issues/new?template=debrid.yml) (never paste your API key).
@@ -213,6 +214,7 @@ The short version; the full, detailed one (in Spanish) is [ROADMAP.md](ROADMAP.m
 - [x] Real-Debrid, AllDebrid, Premiumize and TorBox, with fallback between them and their limits respected
 - [x] Debrid-Link
 - [x] Folder links (MEGA, 1fichier…) through Real-Debrid or AllDebrid, and password-protected links
+- [x] Free downloads from 1fichier, without an account or a debrid service
 
 **Video**
 - [x] Video and audio from websites as an optional add-on (yt-dlp + ffmpeg + Deno), streaming video (HLS/DASH) included
