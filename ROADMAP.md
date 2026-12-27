@@ -18,7 +18,7 @@ Un gestor de descargas con **las funciones de Rayburst**, una interfaz **compact
 ## Decisiones de arquitectura
 
 - **Interfaz:** Rust + [Slint](https://slint.dev) con **renderizado por software**. Medido en el prototipo: ~6 MB privados y 25 MB en uso. Sin WebView, sin Java, sin GPU.
-- **Motor de descargas:** [`aria2-next`](https://github.com/AnInsomniacy/aria2-next) 3.1.3 (fork de aria2, el mismo que usa Rayburst) como proceso aparte, junto a `ferry.exe`. Guarda su estado en `%APPDATA%\Ferry\state` (`--state-dir`). Sigue funcionando con el `aria2c.exe` original. Se controla por JSON-RPC en `127.0.0.1` con un token secreto aleatorio en cada arranque.
+- **Motor de descargas:** [`aria2-next`](https://github.com/AnInsomniacy/aria2-next) 3.1.5 (fork de aria2, el mismo que usa Rayburst) como proceso aparte, junto a `ferry.exe`. Guarda su estado en `%APPDATA%\Ferry\state` (`--state-dir`). Sigue funcionando con el `aria2c.exe` original. Se controla por JSON-RPC en `127.0.0.1` con un token secreto aleatorio en cada arranque.
   - Nos da gratis: multiconexión, reanudación, HTTP/HTTPS/FTP/SFTP, BitTorrent, magnet, metalink, límites de velocidad y proxy.
   - Licencia: aria2 es GPL-2.0. Si lo **incluimos como ejecutable aparte**, hay que distribuir su licencia y ofrecer su código fuente. La app en sí puede tener la licencia que quieras.
 - **Persistencia:**

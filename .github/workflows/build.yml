@@ -12,9 +12,10 @@ permissions:
   contents: read
 
 env:
-  ARIA2_NEXT_VERSION: "3.1.3"
-  # sha256 of aria2-next-3.1.3-windows-x86_64.exe (from its checksums file)
-  ARIA2_NEXT_SHA256: "a60ba810e74d99af122a86b4cdd6b034f29bff791c2b39ef8101823a66aaafb6"
+  ARIA2_NEXT_VERSION: "3.1.5"
+  # sha256 of aria2-next-3.1.5-windows-x86_64.exe (from its checksums file).
+  # Linux has its own version and sum in tools/appimage.sh: change both.
+  ARIA2_NEXT_SHA256: "d75ad2c0df54f55bfbbac368b891328e4d5cedafce2b7f78ce58663474b5b9ca"
   SEVENZIP_VERSION: "26.06"
   # sha256 of 7z2606-x64.msi (the digest GitHub shows for the release asset)
   SEVENZIP_MSI_SHA256: "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
