@@ -270,39 +270,102 @@ fn put_deno(progress: impl FnMut(f32)) -> Result<(), String> {
     r
 }
 
-/// Installs the add-on. `progress(fraction, step)`; step 0 = yt-dlp,
-/// 1 = ffmpeg, 2 = Deno.
-pub fn install(mut progress: impl FnMut(f32, u8)) -> Result<(), String> {
-    let (tag, zip, sums) = latest_ytdlp()?;
-    put_ytdlp(&tag, &zip, &sums, &mut |p| progress(p * 0.13, 0))?;
+/// Is it time for a newer ffmpeg? Monthly, like Deno. Without a note (an
+/// add-on from before it was renewed), the age of the build itself.
+fn ffmpeg_due(dir: &Path) -> bool {
+    let age = |p: PathBuf| std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok());
+    age(dir.join("ffmpeg.txt")).or_else(|| age(dir.join("ffmpeg").join(exe("ffmpeg")))).is_none_or(|a| a.as_secs() > 30 * 24 * 3600)
+}
+
+/// Downloads the latest ffmpeg to "ffmpeg.new", checked and tried once.
+fn fetch_ffmpeg(progress: impl FnMut(f32)) -> Result<(), String> {
     let dir = tools_dir();
-    let zip = dir.join("ffmpeg.zip");
-    fetch_to(&format!("{FFMPEG_URL}/{FFMPEG_BUILD}"), &zip, |p| progress(0.13 + p * 0.6, 1))?;
-    let unpack = || -> Result<(), String> {
+    let (zip, part, new) = (dir.join("ffmpeg.zip"), dir.join("ffmpeg.part"), dir.join("ffmpeg.new"));
+    let r = (|| {
+        fetch_to(&format!("{FFMPEG_URL}/{FFMPEG_BUILD}"), &zip, progress)?;
         check_sum(&zip, &format!("{FFMPEG_URL}/checksums.sha256"), FFMPEG_BUILD)?;
-        let out = dir.join("ffmpeg");
-        let _ = std::fs::remove_dir_all(&out);
-        std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+        let _ = std::fs::remove_dir_all(&part);
+        std::fs::create_dir_all(&part).map_err(|e| e.to_string())?;
         let ok = quiet(&sys::tar())
             .arg("-xf")
             .arg(&zip)
             .arg("-C")
-            .arg(&out)
+            .arg(&part)
             .args(["--strip-components", "2"])
             .args(sys::FFMPEG_FILES)
             .status()
             .map_err(|e| e.to_string())?
             .success();
-        let _ = std::fs::remove_file(out.join(exe("ffplay")));
-        if !ok || !out.join(exe("ffmpeg")).is_file() {
-            let _ = std::fs::remove_dir_all(&out);
-            return Err("could not unpack ffmpeg".into());
+        let _ = std::fs::remove_file(part.join(exe("ffplay")));
+        let runs = |p: &str| quiet(&part.join(exe(p))).arg("-version").output().is_ok_and(|o| o.status.success());
+        if !ok || !runs("ffmpeg") || !runs("ffprobe") {
+            return Err("could not unpack ffmpeg".to_string());
         }
-        Ok(())
-    };
-    let r = unpack();
+        let _ = std::fs::remove_dir_all(&new);
+        std::fs::rename(&part, &new).map_err(|e| e.to_string())
+    })();
     let _ = std::fs::remove_file(&zip);
-    r?;
+    let _ = std::fs::remove_dir_all(&part);
+    r
+}
+
+/// Puts "ffmpeg.new" in the place of "ffmpeg", also while a video uses the
+/// old one: `mend` deletes that later. If something keeps the folder from
+/// moving, both stay as they are for next time.
+fn swap_ffmpeg(dir: &Path) -> Result<(), String> {
+    let (cur, new, old) = (dir.join("ffmpeg"), dir.join("ffmpeg.new"), dir.join("ffmpeg.old"));
+    mend_ffmpeg(dir);
+    if cur.exists() {
+        std::fs::rename(&cur, &old).map_err(|e| e.to_string())?;
+    }
+    if let Err(e) = std::fs::rename(&new, &cur) {
+        mend_ffmpeg(dir);
+        return Err(e.to_string());
+    }
+    let _ = std::fs::remove_dir_all(&old);
+    std::fs::write(dir.join("ffmpeg.txt"), "").map_err(|e| e.to_string())
+}
+
+/// The old one back if Ferry or the PC went off halfway through the change;
+/// after a whole one, what was left of it goes.
+fn mend_ffmpeg(dir: &Path) {
+    let (cur, old) = (dir.join("ffmpeg"), dir.join("ffmpeg.old"));
+    if !old.exists() {
+        return;
+    }
+    let _ = if cur.exists() { std::fs::remove_dir_all(&old) } else { std::fs::rename(&old, &cur) };
+}
+
+/// Finishes the last change of ffmpeg. As Ferry starts.
+pub fn mend() {
+    mend_ffmpeg(&tools_dir());
+}
+
+/// Puts in the latest ffmpeg once a month.
+pub fn update_ffmpeg() -> Result<(), String> {
+    let dir = tools_dir();
+    if !installed() || std::env::var_os("FERRY_YTDLP").is_some() || !ffmpeg_due(&dir) {
+        return Ok(());
+    }
+    // One may be waiting since last time.
+    if !dir.join("ffmpeg.new").exists() {
+        fetch_ffmpeg(|_| {})?;
+    }
+    // The add-on was removed meanwhile.
+    if !installed() {
+        let _ = std::fs::remove_dir_all(dir.join("ffmpeg.new"));
+        return Ok(());
+    }
+    swap_ffmpeg(&dir)
+}
+
+/// Installs the add-on. `progress(fraction, step)`; step 0 = yt-dlp,
+/// 1 = ffmpeg, 2 = Deno.
+pub fn install(mut progress: impl FnMut(f32, u8)) -> Result<(), String> {
+    let (tag, zip, sums) = latest_ytdlp()?;
+    put_ytdlp(&tag, &zip, &sums, &mut |p| progress(p * 0.13, 0))?;
+    fetch_ffmpeg(|p| progress(0.13 + p * 0.6, 1))?;
+    swap_ffmpeg(&tools_dir())?;
     // Not fatal: the rest works without it, and `update` tries again.
     if let Err(e) = put_deno(|p| progress(0.73 + p * 0.26, 2)) {
         eprintln!("Ferry: Deno: {e}");
@@ -314,9 +377,10 @@ pub fn install(mut progress: impl FnMut(f32, u8)) -> Result<(), String> {
 /// Removes the add-on (videos already downloaded stay).
 pub fn remove() -> Result<(), String> {
     let dir = tools_dir();
-    let _ = std::fs::remove_dir_all(dir.join("ffmpeg"));
-    let _ = std::fs::remove_dir_all(dir.join("deno"));
-    for f in ["deno.txt", "deno.zip", "yt-dlp.exe", "yt-dlp.exe.old", "yt-dlp.exe.new", "ffmpeg.zip", "yt-dlp.txt", YTDLP_BUILD] {
+    for d in ["ffmpeg", "ffmpeg.new", "ffmpeg.old", "ffmpeg.part", "deno"] {
+        let _ = std::fs::remove_dir_all(dir.join(d));
+    }
+    for f in ["deno.txt", "deno.zip", "yt-dlp.exe", "yt-dlp.exe.old", "yt-dlp.exe.new", "ffmpeg.zip", "ffmpeg.txt", "yt-dlp.txt", YTDLP_BUILD] {
         let _ = std::fs::remove_file(dir.join(f));
     }
     if let Ok(rd) = std::fs::read_dir(&dir) {
@@ -1279,12 +1343,67 @@ mod tests {
         assert!(installed() && deno_due() && js_args().is_empty());
         update_deno().unwrap();
         assert!(deno().is_some());
+        // An add-on from before ffmpeg was renewed: no note, an old build.
+        let bin = dir.join("ffmpeg").join(exe("ffmpeg"));
+        let month_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(31 * 24 * 3600);
+        assert!(!ffmpeg_due(&dir));
+        std::fs::remove_file(dir.join("ffmpeg.txt")).unwrap();
+        std::fs::File::options().write(true).open(&bin).unwrap().set_modified(month_ago).unwrap();
+        assert!(ffmpeg_due(&dir));
+        // Also while the old one runs.
+        let mut busy = quiet(&bin).args(["-v", "quiet", "-re", "-f", "lavfi", "-i", "anullsrc", "-t", "600", "-f", "null", "-"]).spawn().unwrap();
+        let r = update_ffmpeg();
+        println!("ffmpeg in use: {r:?}");
+        assert!(installed() && busy.try_wait().unwrap().is_none());
+        busy.kill().unwrap();
+        busy.wait().unwrap();
+        r.unwrap();
+        mend();
+        assert!(installed() && !ffmpeg_due(&dir) && !dir.join("ffmpeg.new").exists() && !dir.join("ffmpeg.old").exists());
         let p = probe("https://www.youtube.com/watch?v=aqz-KE-bpKQ").unwrap();
         println!("{}: {:?}", p.title, p.heights);
         remove().unwrap();
         let left: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name()).collect();
         println!("left: {left:?}");
         assert!(!installed() && deno().is_none());
+    }
+
+    #[test]
+    fn ffmpeg_changes_places() {
+        let dir = std::env::temp_dir().join(format!("ferry-ffmpeg-{}", std::process::id()));
+        let put = |d: &str, what: &str| {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+            std::fs::write(dir.join(d).join(exe("ffmpeg")), what).unwrap();
+        };
+        let now = || std::fs::read_to_string(dir.join("ffmpeg").join(exe("ffmpeg"))).unwrap_or_default();
+        put("ffmpeg", "1");
+        put("ffmpeg.new", "2");
+        swap_ffmpeg(&dir).unwrap();
+        assert!(now() == "2" && !dir.join("ffmpeg.old").exists() && !ffmpeg_due(&dir));
+        // No new one: the old one stays.
+        assert!(swap_ffmpeg(&dir).is_err());
+        assert_eq!(now(), "2");
+        // Cut between the two steps.
+        std::fs::rename(dir.join("ffmpeg"), dir.join("ffmpeg.old")).unwrap();
+        mend_ffmpeg(&dir);
+        assert_eq!(now(), "2");
+        // What a running one left behind.
+        put("ffmpeg.old", "1");
+        mend_ffmpeg(&dir);
+        assert!(now() == "2" && !dir.join("ffmpeg.old").exists());
+        // Something keeps the folder from moving: the new one waits.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            put("ffmpeg.new", "3");
+            let held = std::fs::File::options().read(true).share_mode(1).open(dir.join("ffmpeg").join(exe("ffmpeg"))).unwrap();
+            assert!(swap_ffmpeg(&dir).is_err());
+            assert!(now() == "2" && dir.join("ffmpeg.new").exists());
+            drop(held);
+            swap_ffmpeg(&dir).unwrap();
+            assert_eq!(now(), "3");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

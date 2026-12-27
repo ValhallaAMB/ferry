@@ -3578,6 +3578,7 @@ fn main() {
             video_status(&ui);
         });
     }
+    video::mend();
     // yt-dlp goes stale fast (sites change): check for a new nightly a
     // minute after start and then every 12 hours.
     std::thread::spawn(|| {
@@ -3589,6 +3590,9 @@ fn main() {
                 }
                 if let Err(e) = video::update_deno() {
                     eprintln!("Ferry: Deno update: {e}");
+                }
+                if let Err(e) = video::update_ffmpeg() {
+                    eprintln!("Ferry: ffmpeg update: {e}");
                 }
             }
             std::thread::sleep(std::time::Duration::from_secs(12 * 3600));
