@@ -2225,6 +2225,10 @@ component SettingsDialog inherits Modal {
     in-out property <int> aud-preset;
     in property <[string]> aud-presets;
     in property <string> vid-text;
+    in property <string> vid-versions;
+    in property <string> vid-tools-text;
+    in property <int> vid-tools-state;
+    callback vid-update();
     in property <float> vid-progress;
     callback vid-install();
     callback vid-remove();
@@ -2679,7 +2683,35 @@ component SettingsDialog inherits Modal {
                                 VerticalLayout {
                                     alignment: center;
                                     if root.vid-state == 0 || root.vid-state == 3 : Btn { text: @tr("Install"); icon: "\u{E896}"; primary: true; clicked => { root.vid-install(); } }
-                                    if root.vid-state == 2 : Btn { text: @tr("Remove"); icon: "\u{E74D}"; ghost: true; clicked => { root.vid-remove(); } }
+                                    if root.vid-state == 2 : Btn { text: @tr("Remove"); icon: "\u{E74D}"; ghost: true; enabled: root.vid-tools-state != 2; clicked => { root.vid-remove(); } }
+                                }
+                            }
+                        }
+                        if root.vid-state == 2 : Rectangle {
+                            height: 52px;
+                            border-radius: 9px;
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.line;
+                            HorizontalLayout {
+                                padding-left: 14px;
+                                padding-right: 12px;
+                                spacing: 12px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 1px;
+                                    horizontal-stretch: 1;
+                                    Text { text: root.vid-versions; font-size: 13px; font-weight: 600; color: Theme.text; overflow: elide; }
+                                    Text {
+                                        text: root.vid-tools-state == 0 ? @tr("They also update by themselves") : root.vid-tools-text;
+                                        font-size: 11.5px;
+                                        overflow: elide;
+                                        color: root.vid-tools-state == 1 ? #7fcf9a : root.vid-tools-state == 2 ? Theme.accent : root.vid-tools-state == 3 ? Theme.bad : Theme.dim;
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Btn { text: @tr("Update"); icon: "\u{E72C}"; enabled: root.vid-tools-state != 2; clicked => { root.vid-update(); } }
                                 }
                             }
                         }
@@ -2713,7 +2745,7 @@ component SettingsDialog inherits Modal {
                             color: Theme.dim;
                         }
                         Text {
-                            text: @tr("It downloads yt-dlp (nightly builds, the ones its authors recommend), ffmpeg and Deno (YouTube needs it) from their official GitHub releases, checked against their checksums, into Ferry's own folder. About {} MB to download and {} MB on disk; Ferry itself stays as light as before. yt-dlp updates itself in the background, since sites change often. Only download what you have the right to.", Theme.video-download, Theme.video-disk);
+                            text: @tr("It downloads yt-dlp (nightly builds, the ones its authors recommend), ffmpeg and Deno (YouTube needs it) from their official GitHub releases, checked against their checksums, into Ferry's own folder. About {} MB to download and {} MB on disk; Ferry itself stays as light as before. They update by themselves: yt-dlp twice a day at most, since sites change often, and ffmpeg and Deno once a month. Only download what you have the right to.", Theme.video-download, Theme.video-disk);
                             wrap: word-wrap;
                             font-size: 12px;
                             color: Theme.faint;
@@ -3810,6 +3842,10 @@ export component AppWindow inherits Window {
     in-out property <bool> vd-always;
     in property <int> vid-state;
     in property <string> vid-text;
+    in property <string> vid-versions;
+    in property <string> vid-tools-text;
+    in property <int> vid-tools-state;
+    callback vid-update();
     in property <float> vid-progress;
     callback vid-install();
     callback vid-remove();
@@ -4695,6 +4731,10 @@ export component AppWindow inherits Window {
         aud-preset <=> root.set-aud-preset;
         aud-presets: root.set-aud-presets;
         vid-text: root.vid-text;
+        vid-versions: root.vid-versions;
+        vid-tools-text: root.vid-tools-text;
+        vid-tools-state: root.vid-tools-state;
+        vid-update => { root.vid-update(); }
         vid-progress: root.vid-progress;
         vid-install => { root.vid-install(); }
         vid-remove => { root.vid-remove(); }

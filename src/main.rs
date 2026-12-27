@@ -1648,14 +1648,48 @@ fn video_status(ui: &AppWindow) {
     }
     ui.set_vid_state(2);
     ui.set_vid_text(tr("Installed").into());
-    // Asking yt-dlp its version takes a moment: not on the UI thread.
+    // Asking them their versions takes a moment: not on the UI thread.
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let v = video::version().unwrap_or_default();
-        let _ = w.upgrade_in_event_loop(move |ui| {
-            if ui.get_vid_state() == 2 && !v.is_empty() {
-                ui.set_vid_text(format!("{} · yt-dlp {v}", tr("Installed")).into());
+        let v = video::versions();
+        let _ = w.upgrade_in_event_loop(move |ui| ui.set_vid_versions(v.into()));
+    });
+}
+
+/// What the row of the add-on's programs says: 0 nothing yet, 1 fine,
+/// 2 working, 3 something failed.
+fn show_tools(ui: &AppWindow, state: i32, text: String) {
+    ui.set_vid_tools_state(state);
+    ui.set_vid_tools_text(text.into());
+}
+
+/// Settings → Video → Update: newer yt-dlp, ffmpeg and Deno, right away.
+fn update_tools(ui: &AppWindow) {
+    if ui.get_vid_tools_state() == 2 {
+        return;
+    }
+    show_tools(ui, 2, tr("Checking…"));
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let wp = w.clone();
+        let mut last = (9, -1);
+        let (new, failed) = video::update_all(true, move |i, p| {
+            let pct = (p * 100.0) as i32;
+            if last != (i, pct) {
+                last = (i, pct);
+                let _ = wp.upgrade_in_event_loop(move |ui| show_tools(&ui, 2, format!("{} {pct} %", tr("Updating {}…").replace("{}", video::TOOLS[i]))));
             }
+        });
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if let Some((i, e)) = failed.first() {
+                show_tools(&ui, 3, format!("{} {}: {e}", tr("Could not update"), video::TOOLS[*i]));
+            } else if new.is_empty() {
+                show_tools(&ui, 1, tr("Up to date"));
+            } else {
+                let names: Vec<&str> = new.iter().map(|i| video::TOOLS[*i]).collect();
+                show_tools(&ui, 1, tr("Updated: {}").replace("{}", &names.join(", ")));
+            }
+            video_status(&ui);
         });
     });
 }
@@ -3578,21 +3612,19 @@ fn main() {
             video_status(&ui);
         });
     }
+    {
+        let w = ui.as_weak();
+        ui.on_vid_update(move || update_tools(&w.unwrap()));
+    }
     video::mend();
     // yt-dlp goes stale fast (sites change): check for a new nightly a
-    // minute after start and then every 12 hours.
+    // minute after start and then every 12 hours; ffmpeg and Deno, monthly.
     std::thread::spawn(|| {
         std::thread::sleep(std::time::Duration::from_secs(60));
         loop {
             if video::installed() {
-                if let Err(e) = video::update() {
-                    eprintln!("Ferry: yt-dlp update: {e}");
-                }
-                if let Err(e) = video::update_deno() {
-                    eprintln!("Ferry: Deno update: {e}");
-                }
-                if let Err(e) = video::update_ffmpeg() {
-                    eprintln!("Ferry: ffmpeg update: {e}");
+                for (i, e) in video::update_all(false, |_, _| {}).1 {
+                    eprintln!("Ferry: {} update: {e}", video::TOOLS[i]);
                 }
             }
             std::thread::sleep(std::time::Duration::from_secs(12 * 3600));
@@ -4306,6 +4338,11 @@ fn main() {
             let s = settings.borrow();
             if UNREAD.load(Ordering::Relaxed) {
                 load_secrets(&s); // the keyring may be open by now
+            }
+            // They may have been updated in the background since.
+            if ui.get_vid_state() == 2 && ui.get_vid_tools_state() != 2 {
+                show_tools(&ui, 0, String::new());
+                video_status(&ui);
             }
             let accts = debrid::accounts();
             rows.set_vec(accts.iter().map(debrid_row).collect::<Vec<_>>());

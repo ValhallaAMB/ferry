@@ -604,7 +604,7 @@ msgstr ""
 msgid "It can take a while if the torrent has few sources. You can download everything now or add it paused."
 msgstr ""
 
-msgid "It downloads yt-dlp (nightly builds, the ones its authors recommend), ffmpeg and Deno (YouTube needs it) from their official GitHub releases, checked against their checksums, into Ferry's own folder. About {} MB to download and {} MB on disk; Ferry itself stays as light as before. yt-dlp updates itself in the background, since sites change often. Only download what you have the right to."
+msgid "It downloads yt-dlp (nightly builds, the ones its authors recommend), ffmpeg and Deno (YouTube needs it) from their official GitHub releases, checked against their checksums, into Ferry's own folder. About {} MB to download and {} MB on disk; Ferry itself stays as light as before. They update by themselves: yt-dlp twice a day at most, since sites change often, and ffmpeg and Deno once a month. Only download what you have the right to."
 msgstr ""
 
 msgid "It stays installed, also after closing the browser. When a Ferry update brings a new extension, add it again from here."
@@ -1099,6 +1099,9 @@ msgstr ""
 msgid "There are no links in that file"
 msgstr ""
 
+msgid "They also update by themselves"
+msgstr ""
+
 msgid "They don't match: the file is different or damaged."
 msgstr ""
 
@@ -1159,10 +1162,16 @@ msgstr ""
 msgid "Updated to"
 msgstr ""
 
+msgid "Updated: {}"
+msgstr ""
+
 msgid "Updates"
 msgstr ""
 
 msgid "Updating to"
+msgstr ""
+
+msgid "Updating {}…"
 msgstr ""
 
 msgid "Uploaded"

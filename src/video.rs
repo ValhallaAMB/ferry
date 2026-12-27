@@ -149,12 +149,17 @@ fn fetch_to(url: &str, path: &Path, progress: impl FnMut(f32)) -> Result<(), Str
     crate::net::download_to(url, path, progress)
 }
 
-fn check_sum(path: &Path, sums_url: &str, asset: &str) -> Result<(), String> {
+/// The hash a release's checksums file gives for `asset`.
+fn sum_of(sums_url: &str, asset: &str) -> Result<String, String> {
     if !crate::update::from_github(sums_url) {
         return Err("unexpected download address".into());
     }
     let sums = crate::net::fetch(sums_url, 256 << 10)?;
-    let want = crate::update::checksum_for(&String::from_utf8_lossy(&sums), asset).ok_or("no checksum")?;
+    Ok(crate::update::checksum_for(&String::from_utf8_lossy(&sums), asset).ok_or("no checksum")?)
+}
+
+fn check_sum(path: &Path, sums_url: &str, asset: &str) -> Result<(), String> {
+    let want = sum_of(sums_url, asset)?;
     let data = std::fs::read(path).map_err(|e| e.to_string())?;
     if crate::update::sha256_hex(&data).as_deref() != Some(want.as_str()) {
         return Err("the download is damaged (checksum mismatch)".into());
@@ -270,11 +275,15 @@ fn put_deno(progress: impl FnMut(f32)) -> Result<(), String> {
     r
 }
 
+/// In ffmpeg's folder, the hash of the download it came from: its only
+/// release is "latest", replaced every day.
+const FFMPEG_NOTE: &str = "build.txt";
+
 /// Is it time for a newer ffmpeg? Monthly, like Deno. Without a note (an
 /// add-on from before it was renewed), the age of the build itself.
 fn ffmpeg_due(dir: &Path) -> bool {
     let age = |p: PathBuf| std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok());
-    age(dir.join("ffmpeg.txt")).or_else(|| age(dir.join("ffmpeg").join(exe("ffmpeg")))).is_none_or(|a| a.as_secs() > 30 * 24 * 3600)
+    age(dir.join("ffmpeg").join(FFMPEG_NOTE)).or_else(|| age(dir.join("ffmpeg").join(exe("ffmpeg")))).is_none_or(|a| a.as_secs() > 30 * 24 * 3600)
 }
 
 /// Downloads the latest ffmpeg to "ffmpeg.new", checked and tried once.
@@ -283,7 +292,10 @@ fn fetch_ffmpeg(progress: impl FnMut(f32)) -> Result<(), String> {
     let (zip, part, new) = (dir.join("ffmpeg.zip"), dir.join("ffmpeg.part"), dir.join("ffmpeg.new"));
     let r = (|| {
         fetch_to(&format!("{FFMPEG_URL}/{FFMPEG_BUILD}"), &zip, progress)?;
-        check_sum(&zip, &format!("{FFMPEG_URL}/checksums.sha256"), FFMPEG_BUILD)?;
+        // Asked after the download: today's build may have just come out.
+        let sums = format!("{FFMPEG_URL}/checksums.sha256");
+        let sum = sum_of(&sums, FFMPEG_BUILD)?;
+        check_sum(&zip, &sums, FFMPEG_BUILD)?;
         let _ = std::fs::remove_dir_all(&part);
         std::fs::create_dir_all(&part).map_err(|e| e.to_string())?;
         let ok = quiet(&sys::tar())
@@ -301,6 +313,7 @@ fn fetch_ffmpeg(progress: impl FnMut(f32)) -> Result<(), String> {
         if !ok || !runs("ffmpeg") || !runs("ffprobe") {
             return Err("could not unpack ffmpeg".to_string());
         }
+        std::fs::write(part.join(FFMPEG_NOTE), sum).map_err(|e| e.to_string())?;
         let _ = std::fs::remove_dir_all(&new);
         std::fs::rename(&part, &new).map_err(|e| e.to_string())
     })();
@@ -323,7 +336,7 @@ fn swap_ffmpeg(dir: &Path) -> Result<(), String> {
         return Err(e.to_string());
     }
     let _ = std::fs::remove_dir_all(&old);
-    std::fs::write(dir.join("ffmpeg.txt"), "").map_err(|e| e.to_string())
+    Ok(())
 }
 
 /// The old one back if Ferry or the PC went off halfway through the change;
@@ -341,22 +354,74 @@ pub fn mend() {
     mend_ffmpeg(&tools_dir());
 }
 
-/// Puts in the latest ffmpeg once a month.
-pub fn update_ffmpeg() -> Result<(), String> {
+/// Puts in the latest ffmpeg: once a month, or `now`. Was there a newer one?
+fn update_ffmpeg(now: bool, progress: impl FnMut(f32)) -> Result<bool, String> {
     let dir = tools_dir();
-    if !installed() || std::env::var_os("FERRY_YTDLP").is_some() || !ffmpeg_due(&dir) {
-        return Ok(());
+    if !installed() || std::env::var_os("FERRY_YTDLP").is_some() || !(now || ffmpeg_due(&dir)) {
+        return Ok(false);
     }
     // One may be waiting since last time.
     if !dir.join("ffmpeg.new").exists() {
-        fetch_ffmpeg(|_| {})?;
+        let note = dir.join("ffmpeg").join(FFMPEG_NOTE);
+        if let Ok(have) = std::fs::read_to_string(&note) {
+            if have.trim() == sum_of(&format!("{FFMPEG_URL}/checksums.sha256"), FFMPEG_BUILD)? {
+                // Already the latest: look again in a month.
+                return std::fs::write(&note, have).map(|_| false).map_err(|e| e.to_string());
+            }
+        }
+        fetch_ffmpeg(progress)?;
     }
     // The add-on was removed meanwhile.
     if !installed() {
         let _ = std::fs::remove_dir_all(dir.join("ffmpeg.new"));
-        return Ok(());
+        return Ok(false);
     }
-    swap_ffmpeg(&dir)
+    swap_ffmpeg(&dir).map(|_| true)
+}
+
+/// What the add-on is made of, in the order `update_all` goes.
+pub const TOOLS: [&str; 3] = ["yt-dlp", "ffmpeg", "Deno"];
+
+/// Newer yt-dlp, ffmpeg and Deno: when each is due, or all of them `now`
+/// (Settings → Video). `progress(tool, fraction)` while one downloads.
+/// Gives which ones changed and which couldn't, one failing doesn't stop
+/// the rest. Blocking: call it off the UI thread.
+pub fn update_all(now: bool, mut progress: impl FnMut(usize, f32)) -> (Vec<usize>, Vec<(usize, String)>) {
+    // The background check and the button, one after the other.
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let results = [update(|p| progress(0, p)), update_ffmpeg(now, |p| progress(1, p)), update_deno(now, |p| progress(2, p))];
+    let (mut new, mut failed) = (vec![], vec![]);
+    for (i, r) in results.into_iter().enumerate() {
+        match r {
+            Ok(true) => new.push(i),
+            Ok(false) => {}
+            Err(e) => failed.push((i, e)),
+        }
+    }
+    (new, failed)
+}
+
+/// "yt-dlp 2026.12.22  ·  ffmpeg 2026.12.26  ·  Deno 2.9.10". Runs yt-dlp
+/// and ffmpeg: not on the UI thread.
+pub fn versions() -> String {
+    let ff = ffmpeg_dir().and_then(|d| quiet(&d.join(exe("ffmpeg"))).arg("-version").output().ok());
+    let ff = ff.map(|o| ffmpeg_version(&String::from_utf8_lossy(&o.stdout))).unwrap_or_default();
+    let yt: Vec<String> = version().unwrap_or_default().split('.').take(3).map(str::to_string).collect();
+    let de = deno().and_then(|_| std::fs::read_to_string(tools_dir().join("deno.txt")).ok()).unwrap_or_default();
+    let all = [yt.join("."), ff, de.trim().trim_start_matches('v').to_string()];
+    let all: Vec<String> = TOOLS.iter().zip(all).filter(|x| !x.1.is_empty()).map(|(n, v)| format!("{n} {v}")).collect();
+    all.join("  ·  ")
+}
+
+/// "ffmpeg version N-129784-gdbae3e20a8-20261210 Copyright…" -> "2026.12.10",
+/// its day, as these builds have no number.
+fn ffmpeg_version(text: &str) -> String {
+    let v = text.split_whitespace().nth(2).unwrap_or("");
+    match v.rsplit('-').next() {
+        Some(d) if v.contains('-') && d.len() == 8 && d.bytes().all(|b| b.is_ascii_digit()) => format!("{}.{}.{}", &d[..4], &d[4..6], &d[6..]),
+        _ => v.to_string(),
+    }
 }
 
 /// Installs the add-on. `progress(fraction, step)`; step 0 = yt-dlp,
@@ -380,7 +445,7 @@ pub fn remove() -> Result<(), String> {
     for d in ["ffmpeg", "ffmpeg.new", "ffmpeg.old", "ffmpeg.part", "deno"] {
         let _ = std::fs::remove_dir_all(dir.join(d));
     }
-    for f in ["deno.txt", "deno.zip", "yt-dlp.exe", "yt-dlp.exe.old", "yt-dlp.exe.new", "ffmpeg.zip", "ffmpeg.txt", "yt-dlp.txt", YTDLP_BUILD] {
+    for f in ["deno.txt", "deno.zip", "yt-dlp.exe", "yt-dlp.exe.old", "yt-dlp.exe.new", "ffmpeg.zip", "yt-dlp.txt", YTDLP_BUILD] {
         let _ = std::fs::remove_file(dir.join(f));
     }
     if let Ok(rd) = std::fs::read_dir(&dir) {
@@ -398,18 +463,21 @@ pub fn remove() -> Result<(), String> {
 }
 
 /// Gets Deno for an add-on installed before it came with it, and a newer one
-/// now and then.
-pub fn update_deno() -> Result<(), String> {
-    if ytdlp().is_none() || std::env::var_os("FERRY_YTDLP").is_some() || !deno_due() {
-        return Ok(());
+/// now and then, or `now`. Was there a newer one?
+fn update_deno(now: bool, progress: impl FnMut(f32)) -> Result<bool, String> {
+    if ytdlp().is_none() || std::env::var_os("FERRY_YTDLP").is_some() || !(now || deno_due()) {
+        return Ok(false);
     }
-    put_deno(|_| {})
+    let have = || std::fs::read_to_string(tools_dir().join("deno.txt")).ok().filter(|_| deno().is_some());
+    let before = have();
+    put_deno(progress)?;
+    Ok(have() != before)
 }
 
-/// Puts in a newer nightly yt-dlp if there is one: Some(new version).
-pub fn update() -> Result<Option<String>, String> {
+/// Puts in a newer nightly yt-dlp. Was there one?
+fn update(mut progress: impl FnMut(f32)) -> Result<bool, String> {
     if ytdlp().is_none() || std::env::var_os("FERRY_YTDLP").is_some() {
-        return Ok(None);
+        return Ok(false);
     }
     let (tag, zip, sums) = latest_ytdlp()?;
     let have = version().unwrap_or_default();
@@ -418,10 +486,10 @@ pub fn update() -> Result<Option<String>, String> {
     let parts = |v: &str| v.split('.').map(|p| p.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
     // 0.4.0's one-file exe moves to the faster folder build even when current.
     if parts(&tag) <= parts(&have) && !old_build() {
-        return Ok(None);
+        return Ok(false);
     }
-    put_ytdlp(&tag, &zip, &sums, &mut |_| {})?;
-    Ok(Some(tag))
+    put_ytdlp(&tag, &zip, &sums, &mut progress)?;
+    Ok(true)
 }
 
 // ---------------------------------------------------------------- probing
@@ -1341,23 +1409,26 @@ mod tests {
         // Installed before Deno came with it.
         std::fs::remove_dir_all(dir.join("deno")).unwrap();
         assert!(installed() && deno_due() && js_args().is_empty());
-        update_deno().unwrap();
+        assert!(update_deno(false, |_| {}).unwrap());
         assert!(deno().is_some());
         // An add-on from before ffmpeg was renewed: no note, an old build.
         let bin = dir.join("ffmpeg").join(exe("ffmpeg"));
         let month_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(31 * 24 * 3600);
         assert!(!ffmpeg_due(&dir));
-        std::fs::remove_file(dir.join("ffmpeg.txt")).unwrap();
+        // All just installed: nothing newer, and nothing downloaded.
+        println!("{}", versions());
+        assert_eq!(update_all(true, |i, _| panic!("{} again", TOOLS[i])), (vec![], vec![]));
+        std::fs::remove_file(dir.join("ffmpeg").join(FFMPEG_NOTE)).unwrap();
         std::fs::File::options().write(true).open(&bin).unwrap().set_modified(month_ago).unwrap();
         assert!(ffmpeg_due(&dir));
         // Also while the old one runs.
         let mut busy = quiet(&bin).args(["-v", "quiet", "-re", "-f", "lavfi", "-i", "anullsrc", "-t", "600", "-f", "null", "-"]).spawn().unwrap();
-        let r = update_ffmpeg();
+        let r = update_ffmpeg(false, |_| {});
         println!("ffmpeg in use: {r:?}");
         assert!(installed() && busy.try_wait().unwrap().is_none());
         busy.kill().unwrap();
         busy.wait().unwrap();
-        r.unwrap();
+        assert!(r.unwrap());
         mend();
         assert!(installed() && !ffmpeg_due(&dir) && !dir.join("ffmpeg.new").exists() && !dir.join("ffmpeg.old").exists());
         let p = probe("https://www.youtube.com/watch?v=aqz-KE-bpKQ").unwrap();
@@ -1369,11 +1440,19 @@ mod tests {
     }
 
     #[test]
+    fn ffmpeg_versions() {
+        assert_eq!(ffmpeg_version("ffmpeg version N-129784-gdbae3e20a8-20261210 Copyright (c) 2000-2026"), "2026.12.10");
+        assert_eq!(ffmpeg_version("ffmpeg version 9.0.1 Copyright"), "9.0.1");
+        assert_eq!(ffmpeg_version(""), "");
+    }
+
+    #[test]
     fn ffmpeg_changes_places() {
         let dir = std::env::temp_dir().join(format!("ferry-ffmpeg-{}", std::process::id()));
         let put = |d: &str, what: &str| {
             std::fs::create_dir_all(dir.join(d)).unwrap();
             std::fs::write(dir.join(d).join(exe("ffmpeg")), what).unwrap();
+            std::fs::write(dir.join(d).join(FFMPEG_NOTE), what).unwrap();
         };
         let now = || std::fs::read_to_string(dir.join("ffmpeg").join(exe("ffmpeg"))).unwrap_or_default();
         put("ffmpeg", "1");
