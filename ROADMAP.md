@@ -311,6 +311,7 @@ Pon `aria2-next.exe` ([releases](https://github.com/AnInsomniacy/aria2-next/rele
 
 - [x] Licencia GPL-3.0-only (Slint se usa con su licencia GPL-3.0). aria2-next (GPL-2.0-or-later) va como programa aparte con su licencia y enlace a su código; las demás crates son MIT/Apache/BSD/Zlib/ISC y sus avisos van en `THIRD-PARTY-LICENSES.txt`.
 - [x] GitHub Actions compila en cada push y, con una etiqueta `v*`, publica el zip, las extensiones y `SHA256SUMS.txt` en Releases.
+- [x] Las pruebas corren en GitHub (2026-12-29): las de Windows y Linux en cada push, y una versión no sale si fallan. Las que necesitan internet (add-on de vídeo, HTTPS) van aparte, cada semana y cuando cambia su código («Internet tests»). A mano quedan el llavero de Linux, las ventanas y los enlaces desde el navegador.
 - [x] Página web en `docs/` (GitHub Pages): https://xjuanfxx.github.io/ferry/
 - [ ] (Irrelevante por ahora) Firmar el exe (evita avisos de SmartScreen/Defender). Aplicar a la SignPath Foundation cuando el proyecto tenga uso (estrellas, descargas, comunidad); plan B, el certificado de Certum para código abierto.
 

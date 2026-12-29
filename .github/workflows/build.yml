@@ -119,6 +119,21 @@ jobs:
             dist/ferry-extension-chrome.zip
             dist/SHA256SUMS.txt
 
+  # The tests on Windows, next to the build so they don't make it longer.
+  windows-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --locked
+
   # The AppImage, on Ubuntu 22.04 so it runs on older systems too.
   linux:
     runs-on: ubuntu-latest
@@ -158,7 +173,7 @@ jobs:
   # newest release, so it has to have every file from the start. Every push
   # puts the files together and checks them; only a v* tag publishes them.
   release:
-    needs: [windows, linux]
+    needs: [windows, windows-tests, linux]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

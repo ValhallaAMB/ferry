@@ -1,0 +1,53 @@
+name: Internet tests
+
+# The tests that need real servers (the video add-on, HTTPS). Apart from
+# Build, so a server that is down never stops a release. Weekly, when their
+# code changes, or by hand.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "src/video.rs"
+      - "src/net.rs"
+      - "src/sys/**"
+      - ".github/workflows/internet-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install what the build needs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libfontconfig1-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: HTTPS
+        if: runner.os == 'Linux'
+        run: cargo test --locked real_https -- --ignored --nocapture
+
+      # In a new folder of its own.
+      - name: Video add-on
+        if: ${{ !cancelled() }}
+        env:
+          FERRY_TOOLS: ${{ runner.temp }}/ferry-tools
+        run: cargo test --locked real_addon -- --ignored --nocapture
