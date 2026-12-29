@@ -282,6 +282,7 @@ Prioridad alta: es lo que más se pide en un gestor de descargas y cubre tambié
 - [x] El motor (aria2-next) se actualiza solo desde sus releases de GitHub: misma versión mayor, comprobado con su archivo de checksums, se cambia el exe y se reinicia cuando no hay descargas en curso (si el nuevo no arranca, vuelve al anterior). El instalador no reemplaza un motor más nuevo por el que lleva dentro.
 - [x] La X pregunta la primera vez si dejar Ferry en la bandeja o salir (se cambia en Ajustes). Lista de categorías plegable (plegada por defecto).
 - [x] Idiomas: inglés y español (`lang/es/LC_MESSAGES/ferry.po`).
+- [x] Francés, el primer idioma de la comunidad: lo tradujo endmarsfr ([issue 4](https://github.com/xjuanfxx/ferry/issues/4), 2026-12-29, para la versión siguiente a la 0.9.0). Ajustes se ensancha si las pestañas no caben.
 - [x] Textos listos para traducir: todos están en un solo archivo `.po` por idioma. Añadir un idioma es añadir ese archivo (guía en [lang/README.md](lang/README.md)); lo que falte sale en inglés.
 - [ ] Más idiomas: los traduce la comunidad. Con más de cuatro o cinco, el selector de Ajustes tendrá que pasar a una lista desplegable.
 - [x] Importar una lista de enlaces (Nueva descarga → «Importar lista…»): saca los enlaces de un .txt, .csv, .json… y entran como cola de descarga. Exportar se descartó.

@@ -2251,7 +2251,8 @@ component SettingsDialog inherits Modal {
     callback check-updates();
     callback open-update();
     callback engine-update();
-    card-width: 640px;
+    // Wider only if the tabs need it (longer words in some languages).
+    card-width: max(640px, head.preferred-width + 32px);
     // One size for every tab (General fits exactly); a longer tab, or a
     // small window, scrolls and the buttons stay put.
     card-height: min(self.height - 32px, 472px);
@@ -2268,7 +2269,7 @@ component SettingsDialog inherits Modal {
         spacing: 12px;
         head := HorizontalLayout {
             DialogTitle { icon: "\u{E713}"; text: @tr("Settings"); }
-            Rectangle { horizontal-stretch: 1; }
+            Rectangle { horizontal-stretch: 1; min-width: 20px; }
             Segment { options: [@tr("General"), @tr("Downloads"), @tr("Browser"), "Debrid", @tr("Updates"), @tr("Video")]; current <=> root.tab; }
         }
         // No scroll bar: a hairline marks an edge with more, and the pill

@@ -1,0 +1,1493 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Ferry\n"
+"Language: fr\n"
+"X-Language-Name: Français\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "  ·  then shut down"
+msgstr "  ·  puis extinction"
+
+msgid "  ·  then sleep"
+msgstr "  ·  puis mise en veille"
+
+msgid " · subtitles"
+msgstr " · sous-titres"
+
+msgid "1 link added"
+msgstr "1 lien ajouté"
+
+msgid "1 more download waiting after this one"
+msgstr "1 autre téléchargement en attente après celui-ci"
+
+msgid "1fichier asks for a captcha: download it from the browser"
+msgstr "1fichier demande un captcha : téléchargez-le depuis le navigateur"
+
+msgid "1fichier is busy · trying again in {}"
+msgstr "1fichier est occupé · nouvel essai dans {}"
+
+msgid "1fichier keeps asking to wait: try again later"
+msgstr "1fichier continue de demander d'attendre : réessayez plus tard"
+
+msgid "1fichier no longer has this file"
+msgstr "1fichier ne possède plus ce fichier"
+
+msgid "1fichier only gives this file to its subscribers"
+msgstr "1fichier ne donne ce fichier qu'à ses abonnés"
+
+msgid "1fichier: starts in {}"
+msgstr "1fichier : commence dans {}"
+
+msgid "A file with this name exists"
+msgstr "Un fichier avec ce nom existe déjà"
+
+msgid "A password to try on archives"
+msgstr "Un mot de passe à essayer sur les archives"
+
+msgid "ACTIVE"
+msgstr "ACTIFS"
+
+msgid "ADDED"
+msgstr "AJOUTÉ"
+
+msgid "API key"
+msgstr "Clé API"
+
+msgid "AVG"
+msgstr "MOY"
+
+msgid "Active"
+msgstr "Actifs"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add download"
+msgstr "Ajouter un téléchargement"
+
+msgid "Add paused"
+msgstr "Ajouter en pause"
+
+msgid "Add torrent"
+msgstr "Ajouter un torrent"
+
+msgid "Added"
+msgstr "Ajouté"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "After sleep or shutdown"
+msgstr "Après la mise en veille ou l'extinction"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "All downloads"
+msgstr "Tout"
+
+msgid "All downloads finished."
+msgstr "Tous les téléchargements sont terminés."
+
+msgid "All files"
+msgstr "Tous les fichiers"
+
+msgid "Already downloaded"
+msgstr "Déjà téléchargé"
+
+msgid "Already in your list"
+msgstr "Déjà dans votre liste"
+
+msgid "Also delete the extracted folder ({})"
+msgstr "Supprimer aussi le dossier extrait ({})"
+
+msgid "Also delete the file from disk (can't be undone)"
+msgstr "Supprimer aussi le fichier du disque (irréversible)"
+
+msgid "Also delete the files from disk (can't be undone)"
+msgstr "Supprimer aussi les fichiers du disque (irréversible)"
+
+msgid "Also delete the {} extracted folders"
+msgstr "Supprimer aussi les {} dossiers extraits"
+
+msgid "Also try it on other archives (Settings → Downloads)"
+msgstr "Essayer aussi sur d'autres archives (Paramètres → Téléchargements)"
+
+msgid "App menu"
+msgstr "Menu de l'application"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Archive"
+msgstr "Archive"
+
+msgid "Archive password"
+msgstr "Mot de passe de l'archive"
+
+msgid "Archives"
+msgstr "Archives"
+
+msgid "Ask"
+msgstr "Demander"
+
+msgid "Ask every time"
+msgstr "Demander à chaque fois"
+
+msgid "Ask the server"
+msgstr "Demander au serveur"
+
+msgid "Asking the server…"
+msgstr "Interrogation du serveur…"
+
+msgid "Asking yt-dlp what's on this page…"
+msgstr "Interrogation de yt-dlp sur cette page…"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Audio only"
+msgstr "Audio uniquement"
+
+msgid "Automatic retries"
+msgstr "Nouvelles tentatives automatiques"
+
+msgid "Back to top"
+msgstr "Retour en haut"
+
+msgid "Best"
+msgstr "Meilleur"
+
+msgid "Best quality"
+msgstr "Meilleure qualité"
+
+msgid "Browser"
+msgstr "Navigateur"
+
+msgid "Browse…"
+msgstr "Parcourir…"
+
+msgid "CATEGORIES"
+msgstr "CATÉGORIES"
+
+msgid "Calculating {}… {}%"
+msgstr "Calcul de {}… {} %"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Category folders"
+msgstr "Dossiers de catégories"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Check checksum"
+msgstr "Vérifier la somme de contrôle"
+
+msgid "Check checksum…"
+msgstr "Vérifier la somme de contrôle…"
+
+msgid "Check for new versions automatically"
+msgstr "Vérifier automatiquement les nouvelles versions"
+
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Checking…"
+msgstr "Vérification…"
+
+msgid "Checksum"
+msgstr "Somme de contrôle"
+
+msgid "Choose files"
+msgstr "Choisir les fichiers"
+
+msgid "Choose files…"
+msgstr "Choisir les fichiers…"
+
+msgid "Clear completed"
+msgstr "Effacer les terminés"
+
+msgid "Click to see what's new and update."
+msgstr "Cliquez pour voir les nouveautés et mettre à jour."
+
+msgid "Click “Load Temporary Add-on…”."
+msgstr "Cliquez sur « Charger un module complémentaire temporaire… »."
+
+msgid "Click “Load unpacked” and pick this folder (paste its path in the folder box):"
+msgstr "Cliquez sur « Charger l'extension non empaquetée » et choisissez ce dossier (collez son chemin dans la case du dossier) :"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Close Ferry?"
+msgstr "Fermer Ferry ?"
+
+msgid "Close button (X)"
+msgstr "Bouton Fermer (X)"
+
+msgid "Collapse all"
+msgstr "Tout réduire"
+
+msgid "Complete"
+msgstr "Terminé"
+
+msgid "Connection details"
+msgstr "Détails de la connexion"
+
+msgid "Connection details…"
+msgstr "Détails de la connexion…"
+
+msgid "Connection failed · trying again…"
+msgstr "Échec de la connexion · nouvel essai…"
+
+msgid "Connections"
+msgstr "Connexions"
+
+msgid "Connections per download"
+msgstr "Connexions par téléchargement"
+
+msgid "Connections per file"
+msgstr "Connexions par fichier"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Converting audio…"
+msgstr "Conversion de l'audio…"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Copy link"
+msgstr "Copier le lien"
+
+msgid "Could not check"
+msgstr "Impossible de vérifier"
+
+msgid "Could not update"
+msgstr "Impossible de mettre à jour"
+
+msgid "Couldn't extract"
+msgstr "Impossible d'extraire"
+
+msgid "Couldn't extract: 7-Zip not found"
+msgstr "Impossible d'extraire : 7-Zip introuvable"
+
+msgid "Couldn't extract: a part is missing or damaged"
+msgstr "Impossible d'extraire : une partie est manquante ou endommagée"
+
+msgid "Couldn't extract: it has a password"
+msgstr "Impossible d'extraire : protégé par mot de passe"
+
+msgid "Couldn't extract: not an archive"
+msgstr "Impossible d'extraire : ce n'est pas une archive"
+
+msgid "Couldn't extract: not enough space"
+msgstr "Impossible d'extraire : espace insuffisant"
+
+msgid "Couldn't install"
+msgstr "Impossible d'installer"
+
+msgid "Couldn't remove it"
+msgstr "Impossible de le supprimer"
+
+msgid "Custom…"
+msgstr "Personnalisé…"
+
+msgid "DISK"
+msgstr "DISQUE"
+
+msgid "DONE"
+msgstr "TERMINÉS"
+
+msgid "DOWNLOADED IN"
+msgstr "TÉLÉCHARGÉ EN"
+
+msgid "Debrid services can limit how many connections you use. Ferry also follows the limits a service gives with each link (Real-Debrid per file, AllDebrid per hoster)."
+msgstr "Les services Debrid peuvent limiter le nombre de connexions que vous utilisez. Ferry respecte également les limites imposées par chaque service pour chaque lien (Real-Debrid par fichier, AllDebrid par hébergeur)."
+
+msgid "Delete file…"
+msgstr "Supprimer le fichier…"
+
+msgid "Developer mode"
+msgstr "Mode développeur"
+
+msgid "Disk image"
+msgstr "Image disque"
+
+msgid "Disk images"
+msgstr "Images disques"
+
+msgid "Do nothing"
+msgstr "Ne rien faire"
+
+msgid "Do the same for all of them"
+msgstr "Faire de même pour tous"
+
+msgid "Document"
+msgstr "Document"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "Done"
+msgstr "Terminés"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Download again with a new name"
+msgstr "Télécharger à nouveau avec un nouveau nom"
+
+msgid "Download all"
+msgstr "Tout télécharger"
+
+msgid "Download all here"
+msgstr "Tout télécharger ici"
+
+msgid "Download as a file instead"
+msgstr "Télécharger plutôt en tant que fichier"
+
+msgid "Download audio"
+msgstr "Télécharger l'audio"
+
+msgid "Download complete"
+msgstr "Téléchargement terminé"
+
+msgid "Download failed"
+msgstr "Échec du téléchargement"
+
+msgid "Download folder"
+msgstr "Dossier de téléchargement"
+
+msgid "Download like this from now on, without asking"
+msgstr "Télécharger ainsi désormais, sans demander"
+
+msgid "Download playlist"
+msgstr "Télécharger la liste de lecture"
+
+msgid "Download video"
+msgstr "Télécharger la vidéo"
+
+msgid "Downloading"
+msgstr "Téléchargement"
+
+msgid "Downloading Deno…"
+msgstr "Téléchargement de Deno…"
+
+msgid "Downloading ffmpeg…"
+msgstr "Téléchargement de ffmpeg…"
+
+msgid "Downloading yt-dlp…"
+msgstr "Téléchargement de yt-dlp…"
+
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Downloads at once"
+msgstr "Téléchargements simultanés"
+
+msgid "Downloads at the same time"
+msgstr "Téléchargements en même temps"
+
+msgid "Downloads from these sites"
+msgstr "Depuis ces sites"
+
+msgid "Downloads it again over the old one"
+msgstr "Le télécharge à nouveau par-dessus l'ancien"
+
+msgid "Downloads you start in the browser go to Ferry, with the site's cookies. Pick your browser:"
+msgstr "Les téléchargements que vous lancez dans le navigateur vont vers Ferry, avec les cookies du site. Choisissez votre navigateur :"
+
+msgid "Drag it to a folder or another program"
+msgstr "Faites-le glisser vers un dossier ou un autre programme"
+
+msgid "Drag this file onto a browser window, then click “Add”:"
+msgstr "Faites glisser ce fichier sur une fenêtre du navigateur, puis cliquez sur « Ajouter » :"
+
+msgid "Drag this folder onto the extensions page and let go:"
+msgstr "Faites glisser ce dossier sur la page des extensions et relâchez :"
+
+msgid "Drop here"
+msgstr "Déposer ici"
+
+msgid "Expand all"
+msgstr "Tout développer"
+
+msgid "Extension connected"
+msgstr "Extension connectée"
+
+msgid "Extension not detected yet"
+msgstr "Extension pas encore détectée"
+
+msgid "Extensions"
+msgstr "Extensions"
+
+msgid "Extract"
+msgstr "Extraire"
+
+msgid "Extract when every part is downloaded"
+msgstr "Extraire lorsque chaque partie est téléchargée"
+
+msgid "Extract with password…"
+msgstr "Extraire avec un mot de passe…"
+
+msgid "Extracted"
+msgstr "Extrait"
+
+msgid "Extracting…"
+msgstr "Extraction…"
+
+msgid "FAILED"
+msgstr "ÉCHECS"
+
+msgid "Failed"
+msgstr "Échecs"
+
+msgid "Failed · open the page"
+msgstr "Échec · ouvrir la page"
+
+msgid "Fast"
+msgstr "Rapide"
+
+msgid "Fast: every archive at once, with all the processor and memory 7-Zip wants (over a gigabyte for big 7z archives)."
+msgstr "Rapide : toutes les archives à la fois, avec tout le processeur et la mémoire que 7-Zip souhaite (plus d'un gigaoctet pour les grosses archives 7z)."
+
+msgid "Ferry doesn't understand 1fichier's answer: download it from the browser"
+msgstr "Ferry ne comprend pas la réponse de 1fichier : téléchargez-le depuis le navigateur"
+
+msgid "Ferry extension"
+msgstr "Extension Ferry"
+
+msgid "Ferry reads folder links through Real-Debrid or AllDebrid: add one in Settings → Debrid"
+msgstr "Ferry lit les liens de dossiers via Real-Debrid ou AllDebrid : ajoutez-en un dans Paramètres → Debrid"
+
+msgid "Ferry saves the progress right before. If you untick it, what was downloading stays paused until you resume it."
+msgstr "Ferry sauvegarde la progression juste avant. Si vous décochez cette option, ce qui était en cours de téléchargement reste en pause jusqu'à ce que vous le repreniez."
+
+msgid "Ferry stores API keys with the desktop's keyring, and it isn't available. They work until you close Ferry. To keep them, unlock the keyring or install one (GNOME Keyring or KWallet) and enter them again."
+msgstr "Ferry stocke les clés API avec le trousseau de clés du bureau, et il n'est pas disponible. Elles fonctionnent jusqu'à ce que vous fermiez Ferry. Pour les conserver, déverrouillez le trousseau ou installez-en un (GNOME Keyring ou KWallet) et saisissez-les à nouveau."
+
+msgid "Ferry updates itself in one click: the new AppImage takes the place of this one."
+msgstr "Ferry se met à jour en un clic : le nouvel AppImage remplace celui-ci."
+
+msgid "Ferry {} is available"
+msgstr "Ferry {} est disponible"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "File name"
+msgstr "Nom du fichier"
+
+msgid "File name:"
+msgstr "Nom du fichier :"
+
+msgid "Files smaller than"
+msgstr "Fichiers plus petits que"
+
+msgid "Find peers without trackers (DHT)"
+msgstr "Trouver des pairs sans traqueurs (DHT)"
+
+msgid "Finished"
+msgstr "Terminé"
+
+msgid "Firefox opened its debugging page. Click “Load Temporary Add-on…”."
+msgstr "Firefox a ouvert sa page de débogage. Cliquez sur « Charger un module complémentaire temporaire… »."
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Fri"
+msgstr "Ven"
+
+msgid "From the browser, a small window asks Video or Audio. With a preset for it, it only asks where to save; with “Ask every time”, it also shows the qualities. Links pasted in Ferry show the full dialog."
+msgstr "Depuis le navigateur, une petite fenêtre demande Vidéo ou Audio. Avec un préréglage pour cela, elle demande seulement où enregistrer ; avec « Demander à chaque fois », elle affiche aussi les qualités. Les liens collés dans Ferry affichent la boîte de dialogue complète."
+
+msgid "General"
+msgstr "Général"
+
+msgid "Get"
+msgstr "Obtenir"
+
+msgid "Get Ferry from Firefox Add-ons, Mozilla's store, and click “Add to Firefox”. The browser keeps it installed and up to date."
+msgstr "Obtenez Ferry depuis Firefox Add-ons, le magasin de Mozilla, et cliquez sur « Ajouter à Firefox ». Le navigateur le maintient installé et à jour."
+
+msgid "Get it on Firefox Add-ons"
+msgstr "L'obtenir sur Firefox Add-ons"
+
+msgid "Get key"
+msgstr "Obtenir la clé"
+
+msgid "Get peers from other peers (PEX)"
+msgstr "Obtenir des pairs auprès d'autres pairs (PEX)"
+
+msgid "Getting the extension signed by Mozilla…"
+msgstr "Obtention de la signature de l'extension par Mozilla…"
+
+msgid "Getting the file list…"
+msgstr "Obtention de la liste des fichiers…"
+
+msgid "Getting the link…"
+msgstr "Obtention du lien…"
+
+msgid "Go on downloading by itself"
+msgstr "Continuer à télécharger tout seul"
+
+msgid "Going to sleep in {} s"
+msgstr "Mise en veille dans {} s"
+
+msgid "High"
+msgstr "Élevée"
+
+msgid "Hoster links you paste or send with the right-click menu download through your premium account: the first service that supports the host, then the next one if it fails. Downloads caught from the browser go direct. Keys are stored encrypted on this PC."
+msgstr "Les liens d'hébergeurs que vous collez ou envoyez avec le menu contextuel se téléchargent via votre compte premium : le premier service qui prend en charge l'hôte, puis le suivant en cas d'échec. Les téléchargements interceptés depuis le navigateur vont directement. Les clés sont stockées de manière chiffrée sur ce PC."
+
+msgid "ITEM"
+msgstr "ÉLÉMENT"
+
+msgid "ITEMS"
+msgstr "ÉLÉMENTS"
+
+msgid "If Ferry was installed, it updates itself in one click; a portable copy opens the download page instead."
+msgstr "Si Ferry a été installé, il se met à jour en un clic ; une copie portable ouvre plutôt la page de téléchargement."
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Import list…"
+msgstr "Importer la liste…"
+
+msgid "In the tray, Ferry keeps downloading and the browser extension can still send it links."
+msgstr "Dans la zone de notification, Ferry continue de télécharger et l'extension du navigateur peut toujours lui envoyer des liens."
+
+msgid "In the window that opens, paste this path in “File name” (it's copied, Ctrl+V) and press Enter:"
+msgstr "Dans la fenêtre qui s'ouvre, collez ce chemin dans « Nom du fichier » (il est copié, Ctrl+V) et appuyez sur Entrée :"
+
+msgid "In the window that opens, paste this path in “File name” and press Enter:"
+msgstr "Dans la fenêtre qui s'ouvre, collez ce chemin dans « Nom du fichier » et appuyez sur Entrée :"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Install it below. If it is already installed, it shows up here when the browser starts."
+msgstr "Installez-la ci-dessous. Si elle est déjà installée, elle s'affiche ici au démarrage du navigateur."
+
+msgid "Install it from a file instead"
+msgstr "L'installer plutôt à partir d'un fichier"
+
+msgid "Install now"
+msgstr "Installer maintenant"
+
+msgid "Installed"
+msgstr "Installé"
+
+msgid "Interrupted"
+msgstr "Interrompu"
+
+msgid "Into a folder named after the archive, with the 7-Zip that comes with Ferry. ZIP, RAR, 7z and TAR, also in parts. Also from a download's menu: Extract."
+msgstr "Dans un dossier portant le nom de l'archive, avec le 7-Zip fourni avec Ferry. ZIP, RAR, 7z et TAR, également en parties. Également depuis le menu d'un téléchargement : Extraire."
+
+msgid "It can take a while if the torrent has few sources. You can download everything now or add it paused."
+msgstr "Cela peut prendre un certain temps si le torrent a peu de sources. Vous pouvez tout télécharger maintenant ou l'ajouter en pause."
+
+msgid "It downloads yt-dlp (nightly builds, the ones its authors recommend), ffmpeg and Deno (YouTube needs it) from their official GitHub releases, checked against their checksums, into Ferry's own folder. About {} MB to download and {} MB on disk; Ferry itself stays as light as before. They update by themselves: yt-dlp twice a day at most, since sites change often, and ffmpeg and Deno once a month. Only download what you have the right to."
+msgstr "Il télécharge yt-dlp (versions nocturnes, celles que ses auteurs recommandent), ffmpeg et Deno (nécessaire pour YouTube) depuis leurs versions officielles GitHub, vérifiées par leurs sommes de contrôle, dans le dossier propre de Ferry. Environ {} Mo à télécharger et {} Mo sur le disque ; Ferry lui-même reste aussi léger qu'avant. Ils se mettent à jour d'eux-mêmes : yt-dlp au maximum deux fois par jour, car les sites changent souvent, et ffmpeg et Deno une fois par mois. Ne téléchargez que ce que vous avez le droit de télécharger."
+
+msgid "It stays installed, also after closing the browser. When a Ferry update brings a new extension, add it again from here."
+msgstr "Elle reste installée, même après la fermeture du navigateur. Lorsqu'une mise à jour de Ferry apporte une nouvelle extension, ajoutez-la à nouveau à partir d'ici."
+
+msgid "It stays loaded until the browser closes; after that, load it again the same way."
+msgstr "Elle reste chargée jusqu'à la fermeture du navigateur ; ensuite, chargez-la à nouveau de la même manière."
+
+msgid "Joining video and audio…"
+msgstr "Assemblage de la vidéo et de l'audio…"
+
+msgid "Keep both"
+msgstr "Garder les deux"
+
+msgid "Keep in the tray"
+msgstr "Garder dans la zone de notification"
+
+msgid "Keep sharing when a torrent finishes"
+msgstr "Continuer à partager lorsqu'un torrent est terminé"
+
+msgid "Keeps both files (name.1.ext)"
+msgstr "Garde les deux fichiers (nom.1.ext)"
+
+msgid "LEAVE TO THE BROWSER"
+msgstr "LAISSER AU NAVIGATEUR"
+
+msgid "LEFT"
+msgstr "RESTANT"
+
+msgid "LINKS OR MAGNETS — ONE PER LINE"
+msgstr "LIENS OU MAGNETS — UN PAR LIGNE"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Light"
+msgstr "Léger"
+
+msgid "Light: one archive at a time, with little memory and low priority, so the PC stays usable."
+msgstr "Léger : une archive à la fois, avec peu de mémoire et une priorité basse, pour que le PC reste utilisable."
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Link"
+msgstr "Lien"
+
+msgid "Link password"
+msgstr "Mot de passe du lien"
+
+msgid "Link password…"
+msgstr "Mot de passe du lien…"
+
+msgid "Lists of links"
+msgstr "Listes de liens"
+
+msgid "Load Temporary Add-on…"
+msgstr "Charger un module complémentaire temporaire…"
+
+msgid "Load it temporarily instead"
+msgstr "La charger temporairement plutôt"
+
+msgid "Load unpacked"
+msgstr "Charger l'extension non empaquetée"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Looking at the page…"
+msgstr "Examen de la page…"
+
+msgid "Looking for a video…"
+msgstr "Recherche d'une vidéo…"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Mon"
+msgstr "Lun"
+
+msgid "More below"
+msgstr "Plus bas"
+
+msgid "NAME"
+msgstr "NOM"
+
+msgid "Name (the video's title if empty)"
+msgstr "Nom (le titre de la vidéo si vide)"
+
+msgid "Never use for"
+msgstr "Ne jamais utiliser pour"
+
+msgid "New download"
+msgstr "Nouveau téléchargement"
+
+msgid "No downloads here"
+msgstr "Aucun téléchargement ici"
+
+msgid "No limit"
+msgstr "Aucune limite"
+
+msgid "No video found at this link."
+msgstr "Aucune vidéo trouvée à ce lien."
+
+msgid "No video found on this page."
+msgstr "Aucune vidéo trouvée sur cette page."
+
+msgid "No video here"
+msgstr "Aucune vidéo ici"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Not installed · about {} MB to download"
+msgstr "Non installé · environ {} Mo à télécharger"
+
+msgid "Not known until it starts"
+msgstr "Inconnu jusqu'au démarrage"
+
+msgid "Not listed?"
+msgstr "Non répertorié ?"
+
+msgid "Not set up"
+msgstr "Non configuré"
+
+msgid "Nothing matches your search"
+msgstr "Rien ne correspond à votre recherche"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "OVERVIEW"
+msgstr "APERÇU"
+
+msgid "Only download between"
+msgstr "Télécharger uniquement entre"
+
+msgid "Only encrypted connections (fewer peers)"
+msgstr "Connexions chiffrées uniquement (moins de pairs)"
+
+msgid "Only once: it goes back to “Do nothing” afterwards. Also in the tray menu."
+msgstr "Une seule fois : il revient à « Ne rien faire » ensuite. Également dans le menu de la zone de notification."
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open .torrent…"
+msgstr "Ouvrir .torrent…"
+
+msgid "Open Ferry in the tray when you sign in"
+msgstr "Ouvrir Ferry dans la zone de notification à la connexion"
+
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
+msgid "Open this file with the browser, then click “Add”:"
+msgstr "Ouvrez ce fichier avec le navigateur, puis cliquez sur « Ajouter » :"
+
+msgid "Opened in the browser"
+msgstr "Ouvert dans le navigateur"
+
+msgid "Or click “Load unpacked” and pick this folder (paste its path in the folder box):"
+msgstr "Ou cliquez sur « Charger l'extension non empaquetée » et choisissez ce dossier (collez son chemin dans la case du dossier) :"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Other Chromium"
+msgstr "Autre Chromium"
+
+msgid "Other Firefox-based"
+msgstr "Autre basé sur Firefox"
+
+msgid "Outside those hours Ferry pauses what is downloading and picks it up again when the time comes."
+msgstr "En dehors de ces heures, Ferry met en pause ce qui est en cours de téléchargement et le reprend au moment venu."
+
+msgid "PAUSED"
+msgstr "EN PAUSE"
+
+msgid "PEAK"
+msgstr "PIC"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Passwords"
+msgstr "Mots de passe"
+
+msgid "Paste a link"
+msgstr "Coller un lien"
+
+msgid "Paste a link and press Enter"
+msgstr "Collez un lien et appuyez sur Entrée"
+
+msgid "Paste a link in the bar above, or press Ctrl+V anywhere."
+msgstr "Collez un lien dans la barre ci-dessus, ou appuyez sur Ctrl+V n'importe où."
+
+msgid "Paste the SHA-256, SHA-1 or MD5 from the website to compare"
+msgstr "Collez le SHA-256, SHA-1 ou MD5 du site web pour comparer"
+
+msgid "Paste this page in the browser's address bar (it's copied, Ctrl+V) and press Enter."
+msgstr "Collez cette page dans la barre d'adresse du navigateur (elle est copiée, Ctrl+V) et appuyez sur Entrée."
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Pause all"
+msgstr "Tout suspendre"
+
+msgid "Paused"
+msgstr "En pause"
+
+msgid "Paused by the schedule"
+msgstr "Mis en pause par la planification"
+
+msgid "Paused until {}"
+msgstr "En pause jusqu'à {}"
+
+msgid "Paused until {} {}"
+msgstr "En pause jusqu'au {} {}"
+
+msgid "Peers"
+msgstr "Pairs"
+
+msgid "Pieces"
+msgstr "Pièces"
+
+msgid "Play a sound when a download starts, finishes or fails"
+msgstr "Jouer un son lorsqu'un téléchargement commence, se termine ou échoue"
+
+msgid "Preset"
+msgstr "Préréglage"
+
+msgid "Priority"
+msgstr "Priorité"
+
+msgid "Program"
+msgstr "Programme"
+
+msgid "Programs"
+msgstr "Programmes"
+
+msgid "Proxy"
+msgstr "Proxy"
+
+msgid "QUEUED"
+msgstr "EN ATTENTE"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Queued"
+msgstr "En attente"
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Quit Ferry"
+msgstr "Quitter Ferry"
+
+msgid "RECENT"
+msgstr "RÉCENTS"
+
+msgid "RECENT FOLDERS"
+msgstr "DOSSIERS RÉCENTS"
+
+msgid "Ratio: how much you upload compared to the torrent's size (1 = as much as you downloaded). A finished torrent shows as done while it shares. Changes apply on OK; downloads carry on."
+msgstr "Ratio : combien vous envoyez par rapport à la taille du torrent (1 = autant que vous avez téléchargé). Un torrent terminé s'affiche comme terminé tant qu'il partage. Les modifications s'appliquent sur OK ; les téléchargements se poursuivent."
+
+msgid "Remember my choice (change it in Settings)"
+msgstr "Se souvenir de mon choix (modifiez-le dans les Paramètres)"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Remove and delete files"
+msgstr "Supprimer et effacer les fichiers"
+
+msgid "Remove download"
+msgstr "Supprimer le téléchargement"
+
+msgid "Remove downloads"
+msgstr "Supprimer les téléchargements"
+
+msgid "Remove from list"
+msgstr "Retirer de la liste"
+
+msgid "Remove the selected download from the list?"
+msgstr "Supprimer le téléchargement sélectionné de la liste ?"
+
+msgid "Remove the {} selected downloads from the list?"
+msgstr "Supprimer les {} téléchargements sélectionnés de la liste ?"
+
+msgid "Replace"
+msgstr "Remplacer"
+
+msgid "Replace the existing file"
+msgstr "Remplacer le fichier existant"
+
+msgid "Resume"
+msgstr "Reprendre"
+
+msgid "Resume all"
+msgstr "Tout reprendre"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "SPEED"
+msgstr "VITESSE"
+
+msgid "STATUS"
+msgstr "STATUT"
+
+msgid "Sat"
+msgstr "Sam"
+
+msgid "Save each category in its own subfolder"
+msgstr "Enregistrer chaque catégorie dans son propre sous-dossier"
+
+msgid "Save in the Music folder"
+msgstr "Enregistrer dans le dossier Musique"
+
+msgid "Save in the Video folder"
+msgstr "Enregistrer dans le dossier Vidéo"
+
+msgid "Save in the category folder"
+msgstr "Enregistrer dans le dossier de la catégorie"
+
+msgid "Save to"
+msgstr "Enregistrer dans"
+
+msgid "Saved passwords ({})"
+msgstr "Mots de passe enregistrés ({})"
+
+msgid "Schedule"
+msgstr "Planification"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Sharing"
+msgstr "Partage"
+
+msgid "Show"
+msgstr "Afficher"
+
+msgid "Show Ferry"
+msgstr "Afficher Ferry"
+
+msgid "Show Ferry there and open magnet links and .torrent files"
+msgstr "Y afficher Ferry et ouvrir les liens magnet et les fichiers .torrent"
+
+msgid "Show in folder"
+msgstr "Afficher dans le dossier"
+
+msgid "Show the existing download"
+msgstr "Afficher le téléchargement existant"
+
+msgid "Shows the dialog: quality, format, subtitles and, for playlists, which videos"
+msgstr "Affiche la boîte de dialogue : qualité, format, sous-titres et, pour les listes de lecture, quelles vidéos"
+
+msgid "Shut down"
+msgstr "Éteindre"
+
+msgid "Shut down now"
+msgstr "Éteindre maintenant"
+
+msgid "Shutting down in {} s"
+msgstr "Extinction dans {} s"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Size unknown"
+msgstr "Taille inconnue"
+
+msgid "Skip"
+msgstr "Ignorer"
+
+msgid "Sleep"
+msgstr "Mettre en veille"
+
+msgid "Sleep now"
+msgstr "Mettre en veille maintenant"
+
+msgid "Sounds"
+msgstr "Sons"
+
+msgid "Source"
+msgstr "Source"
+
+msgid "Speed limit"
+msgstr "Limite de vitesse"
+
+msgid "Speed limit…"
+msgstr "Limite de vitesse…"
+
+msgid "Start with the system"
+msgstr "Démarrer avec le système"
+
+msgid "Subtitles"
+msgstr "Sous-titres"
+
+msgid "Sun"
+msgstr "Dim"
+
+msgid "System"
+msgstr "Système"
+
+msgid "TASK DETAILS"
+msgstr "DÉTAILS DE LA TÂCHE"
+
+msgid "Tell me when a download finishes or fails"
+msgstr "M'avertir lorsqu'un téléchargement se termine ou échoue"
+
+msgid "That file is too big to be a list of links"
+msgstr "Ce fichier est trop volumineux pour être une liste de liens"
+
+msgid "That password didn't work. Try another one."
+msgstr "Ce mot de passe n'a pas fonctionné. Essayez-en un autre."
+
+msgid "That quality isn't available for this video."
+msgstr "Cette qualité n'est pas disponible pour cette vidéo."
+
+msgid "The browser downloads these itself, as if Ferry weren't there."
+msgstr "Le navigateur les télécharge lui-même, comme si Ferry n'était pas là."
+
+msgid "The browser opened and asks to add Ferry: click “Add”. If it didn't, drag this file onto a browser window:"
+msgstr "Le navigateur s'est ouvert et demande d'ajouter Ferry : cliquez sur « Ajouter ». Sinon, faites glisser ce fichier sur une fenêtre du navigateur :"
+
+msgid "The browser opened and asks to add Ferry: click “Add”. If it didn't, open this file with the browser:"
+msgstr "Le navigateur s'est ouvert et demande d'ajouter Ferry : cliquez sur « Ajouter ». Sinon, ouvrez ce fichier avec le navigateur :"
+
+msgid "The checksum doesn't match: the file is different or damaged"
+msgstr "La somme de contrôle ne correspond pas : le fichier est différent ou endommagé"
+
+msgid "The download failed (network or site problem)."
+msgstr "Le téléchargement a échoué (problème de réseau ou de site)."
+
+msgid "The download failed."
+msgstr "Le téléchargement a échoué."
+
+msgid "The file list isn't known yet. Try again once the download has started."
+msgstr "La liste des fichiers n'est pas encore connue. Réessayez une fois le téléchargement commencé."
+
+msgid "The link has a password: right click → Link password…"
+msgstr "Le lien a un mot de passe : clic droit → Mot de passe du lien…"
+
+msgid "The link no longer works (HTTP 404): it may have expired or work only once. Get a new one from the site"
+msgstr "Le lien ne fonctionne plus (HTTP 404) : il a peut-être expiré ou ne fonctionne qu'une seule fois. Obtenez-en un nouveau sur le site"
+
+msgid "The peers show up here while it downloads."
+msgstr "Les pairs s'affichent ici pendant le téléchargement."
+
+msgid "The server didn't answer:"
+msgstr "Le serveur n'a pas répondu :"
+
+msgid "The site is limiting downloads (HTTP 429): try again in a while"
+msgstr "Le site limite les téléchargements (HTTP 429) : réessayez dans un moment"
+
+msgid "The site refused the download (HTTP 403). Updating the video add-on may help."
+msgstr "Le site a refusé le téléchargement (HTTP 403). La mise à jour du module complémentaire vidéo peut aider."
+
+msgid "The site refused the download (HTTP 403): it may need you signed in or a browser check. Download it from the browser"
+msgstr "Le site a refusé le téléchargement (HTTP 403) : il peut nécessiter que vous soyez connecté ou une vérification du navigateur. Téléchargez-le depuis le navigateur"
+
+msgid "The site wants you signed in to prove you're not a bot: send it from the extension while signed in."
+msgstr "Le site veut que vous soyez connecté pour prouver que vous n'êtes pas un robot : envoyez-le depuis l'extension en étant connecté."
+
+msgid "The update failed. Get it from the release page."
+msgstr "La mise à jour a échoué. Obtenez-la depuis la page de publication."
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Then delete the archive files, if every file checks out"
+msgstr "Puis supprimer les fichiers de l'archive, si tous les fichiers sont intacts"
+
+msgid "There are no links in that file"
+msgstr "Il n'y a aucun lien dans ce fichier"
+
+msgid "They also update by themselves"
+msgstr "Ils se mettent également à jour d'eux-mêmes"
+
+msgid "They don't match: the file is different or damaged."
+msgstr "Ils ne correspondent pas : le fichier est différent ou endommagé."
+
+msgid "This video is age-restricted: send it from the extension while signed in."
+msgstr "Cette vidéo est soumise à une restriction d'âge : envoyez-la depuis l'extension en étant connecté."
+
+msgid "This video is for channel members only."
+msgstr "Cette vidéo est réservée aux membres de la chaîne."
+
+msgid "This video is not available in your country."
+msgstr "Cette vidéo n'est pas disponible dans votre pays."
+
+msgid "This video is private."
+msgstr "Cette vidéo est privée."
+
+msgid "This video is unavailable."
+msgstr "Cette vidéo n'est pas disponible."
+
+msgid "This video needs you signed in: send it from the extension while signed in."
+msgstr "Cette vidéo nécessite que vous soyez connecté : envoyez-la depuis l'extension en étant connecté."
+
+msgid "Thu"
+msgstr "Jeu"
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "Torrents"
+msgstr "Torrents"
+
+msgid "Torrents and magnets too (cached ones download from the service, the rest peer to peer)"
+msgstr "Torrents et magnets aussi (ceux en cache se téléchargent depuis le service, le reste en pair à pair)"
+
+msgid "Total size"
+msgstr "Taille totale"
+
+msgid "Tue"
+msgstr "Mar"
+
+msgid "Turn on “Developer mode”. It's a switch on the extensions page, usually at the top right (in some browsers, at the bottom left)."
+msgstr "Activez le « Mode développeur ». C'est un interrupteur sur la page des extensions, généralement en haut à droite (dans certains navigateurs, en bas à gauche)."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Unknown size"
+msgstr "Taille inconnue"
+
+msgid "Up to date"
+msgstr "À jour"
+
+msgid "Update"
+msgstr "Mettre à jour"
+
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+msgid "Updated to"
+msgstr "Mis à jour vers"
+
+msgid "Updated: {}"
+msgstr "Mis à jour : {}"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "Updating to"
+msgstr "Mise à jour vers"
+
+msgid "Updating {}…"
+msgstr "Mise à jour de {}…"
+
+msgid "Uploaded"
+msgstr "Téléversé"
+
+msgid "Use the system's proxy (none set right now)"
+msgstr "Utiliser le proxy du système (aucun défini actuellement)"
+
+msgid "Use the system's proxy ({})"
+msgstr "Utiliser le proxy du système ({})"
+
+msgid "VIDEOS"
+msgstr "VIDÉOS"
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "Video from websites"
+msgstr "Vidéo depuis les sites web"
+
+msgid "WAITING IN QUEUE"
+msgstr "EN ATTENTE DANS LA FILE"
+
+msgid "WHEN IT STOPPED"
+msgstr "QUAND IL S'EST ARRÊTÉ"
+
+msgid "WHEN YOU DOWNLOAD A VIDEO"
+msgstr "QUAND VOUS TÉLÉCHARGEZ UNE VIDÉO"
+
+msgid "WHEN YOU DOWNLOAD ONLY THE AUDIO"
+msgstr "QUAND VOUS TÉLÉCHARGEZ UNIQUEMENT L'AUDIO"
+
+msgid "Waiting for the connection"
+msgstr "En attente de la connexion"
+
+msgid "Waiting for {}"
+msgstr "En attente de {}"
+
+msgid "Waiting to extract"
+msgstr "En attente d'extraction"
+
+msgid "Wed"
+msgstr "Mer"
+
+msgid "What's new"
+msgstr "Nouveautés"
+
+msgid "When an archive has a password, Ferry tries these in order. They're saved unencrypted: don't put a personal one here."
+msgstr "Lorsqu'une archive a un mot de passe, Ferry les essaie dans cet ordre. Ils sont enregistrés en clair : n'en mettez pas de personnel ici."
+
+msgid "When downloads finish"
+msgstr "Lorsque les téléchargements se terminent"
+
+msgid "When everything finishes"
+msgstr "Lorsque tout est terminé"
+
+msgid "Which files do you want?"
+msgstr "Quels fichiers voulez-vous ?"
+
+msgid "Whoever shared this link protected it with a password."
+msgstr "Quiconque a partagé ce lien l'a protégé par un mot de passe."
+
+msgid "With automatic checks on, the download engine updates by itself too, checked against its release's checksums."
+msgstr "Avec les vérifications automatiques activées, le moteur de téléchargement se met également à jour tout seul, vérifié par les sommes de contrôle de sa version."
+
+msgid "With the add-on installed, links to video pages (pasted in New download or sent from the browser extension) ask which quality to get: video or audio only, MP4 or MKV, subtitles, and for playlists which videos. Downloads show in the list like any other: pause, resume, speed limit."
+msgstr "Avec le module complémentaire installé, les liens vers les pages vidéo (collés dans Nouveau téléchargement ou envoyés depuis l'extension du navigateur) demandent quelle qualité obtenir : vidéo ou audio uniquement, MP4 ou MKV, sous-titres, et pour les listes de lecture, quelles vidéos. Les téléchargements s'affichent dans la liste comme n'importe quel autre : pause, reprise, limite de vitesse."
+
+msgid "Wrong link password: right click → Link password…"
+msgstr "Mauvais mot de passe du lien : clic droit → Mot de passe du lien…"
+
+msgid "You have the latest version"
+msgstr "Vous avez la dernière version"
+
+msgid "You have {}"
+msgstr "Vous avez {}"
+
+msgid "Your keys could not be saved"
+msgstr "Vos clés n'ont pas pu être enregistrées"
+
+msgid "active"
+msgstr "actifs"
+
+msgid "and"
+msgstr "et"
+
+msgid "aria2 closed as it started ({})"
+msgstr "aria2 s'est fermé au démarrage ({})"
+
+msgid "aria2 didn't answer in time"
+msgstr "aria2 n'a pas répondu à temps"
+
+msgid "aria2 was not found. Put {} next to Ferry or set FERRY_ARIA2."
+msgstr "aria2 est introuvable. Placez {} à côté de Ferry ou définissez FERRY_ARIA2."
+
+msgid "automatic"
+msgstr "automatique"
+
+msgid "connected"
+msgstr "connectés"
+
+msgid "download engine"
+msgstr "moteur de téléchargement"
+
+msgid "downloads"
+msgstr "téléchargements"
+
+msgid "failed"
+msgstr "échoué"
+
+msgid "files"
+msgstr "fichiers"
+
+msgid "free"
+msgstr "libres"
+
+msgid "free account"
+msgstr "compte gratuit"
+
+msgid "hosts, e.g. bzzhr.to, gofile.io"
+msgstr "hôtes, par ex. bzzhr.to, gofile.io"
+
+msgid "hosts, e.g. drive.google.com, dropbox.com"
+msgstr "hôtes, par ex. drive.google.com, dropbox.com"
+
+msgid "hours (0 = no limit)"
+msgstr "heures (0 = aucune limite)"
+
+msgid "http://host:port or socks5://host:port — empty for none"
+msgstr "http://hôte:port ou socks5://hôte:port — vide pour aucun"
+
+msgid "in Ferry"
+msgstr "dans Ferry"
+
+msgid "is available"
+msgstr "est disponible"
+
+msgid "just now"
+msgstr "à l'instant"
+
+msgid "last seen"
+msgstr "dernier contact :"
+
+msgid "link…"
+msgstr "lien…"
+
+msgid "min ago"
+msgstr "min"
+
+msgid "no files"
+msgstr "aucun fichier"
+
+msgid "no service"
+msgstr "aucun service"
+
+msgid "not cached"
+msgstr "non mis en cache"
+
+msgid "not set up"
+msgstr "non configuré"
+
+msgid "of"
+msgstr "sur"
+
+msgid "optional: SHA-256, SHA-1 or MD5 — checked when it finishes"
+msgstr "facultatif : SHA-256, SHA-1 ou MD5 — vérifié à la fin"
+
+msgid "or for"
+msgstr "ou pour"
+
+msgid "packed in one archive"
+msgstr "regroupés dans une seule archive"
+
+msgid "paused"
+msgstr "en pause"
+
+msgid "per service; the rest wait their turn"
+msgstr "par service ; le reste attend son tour"
+
+msgid "queued"
+msgstr "en file d'attente"
+
+msgid "seeds"
+msgstr "sources"
+
+msgid "the API key was refused"
+msgstr "la clé API a été refusée"
+
+msgid "the file host isn't answering the service right now; try again later"
+msgstr "l'hébergeur de fichiers ne répond pas au service pour le moment ; réessayez plus tard"
+
+msgid "the file no longer exists"
+msgstr "le fichier n'existe plus"
+
+msgid "the folder is empty or no longer exists"
+msgstr "le dossier est vide ou n'existe plus"
+
+msgid "the service has too many downloads of yours at once; try again when some end"
+msgstr "le service a trop de vos téléchargements en même temps ; réessayez lorsque certains se terminent"
+
+msgid "too many requests, try again in a minute"
+msgstr "trop de requêtes, réessayez dans une minute"
+
+msgid "until"
+msgstr "jusqu'au"
+
+msgid "until ratio"
+msgstr "jusqu'au ratio"
+
+msgid "up to"
+msgstr "jusqu'à"
+
+msgid "videos"
+msgstr "vidéos"
+
+msgid "when the connection fails"
+msgstr "lorsque la connexion échoue"
+
+msgid "yours"
+msgstr "le vôtre"
+
+msgid "{} SELECTED"
+msgstr "{} SÉLECTIONNÉ(S)"
+
+msgid "{} complete, {} failed"
+msgstr "{} terminé(s), {} échoué(s)"
+
+msgid "{} connections"
+msgstr "{} connexions"
+
+msgid "{} downloads"
+msgstr "{} téléchargements"
+
+msgid "{} downloads complete"
+msgstr "{} téléchargements terminés"
+
+msgid "{} downloads failed"
+msgstr "{} téléchargements échoués"
+
+msgid "{} has it ready"
+msgstr "Déjà prêt sur {}"
+
+msgid "{} is down at {} right now. Try again later."
+msgstr "{} est en panne chez {} pour le moment. Réessayez plus tard."
+
+msgid "{} links added"
+msgstr "{} liens ajoutés"
+
+msgid "{} links are already in your list or in the download folder, starting with “{}”."
+msgstr "{} liens sont déjà dans votre liste ou dans le dossier de téléchargement, commençant par « {} »."
+
+msgid "{} more downloads waiting after this one"
+msgstr "{} autres téléchargements en attente après celui-ci"
+
+msgid "{} of {} · {} each"
+msgstr "{} sur {} · {} chacun"
+
+msgid "{} selected"
+msgstr "{} sélectionné(s)"
+
+msgid "{} · {} of {} files"
+msgstr "{} · {} sur {} fichiers"
+
+msgid "“Ask the server” shows its headers: the type of file, when it was made, whether it can be resumed… It's one more request with this link."
+msgstr "« Demander au serveur » affiche ses en-têtes : le type de fichier, quand il a été créé, s'il peut être repris… C'est une requête de plus avec ce lien."
+
+msgid "“{}” is already in your list or in the download folder. What do you want to do?"
+msgstr "« {} » est déjà dans votre liste ou dans le dossier de téléchargement. Que voulez-vous faire ?"
+
+msgid "✓ They match: the file is intact."
+msgstr "✓ Ils correspondent : le fichier est intact."
+
+msgctxt "one download"
+msgid "ACTIVE"
+msgstr "ACTIF"
+
+msgctxt "one download"
+msgid "Completed"
+msgstr "Terminé"
+
+msgctxt "one download"
+msgid "DONE"
+msgstr "TERMINÉ"
+
+msgctxt "one download"
+msgid "Failed"
+msgstr "Échec"
+
+msgctxt "one download"
+msgid "active"
+msgstr "actif"
+
+msgctxt "several"
+msgid "active"
+msgstr "actifs"
+
+msgctxt "several"
+msgid "done"
+msgstr "terminés"
+
+msgctxt "several"
+msgid "failed"
+msgstr "échoués"
+
+msgctxt "several"
+msgid "paused"
+msgstr "en pause"
+
+msgctxt "several"
+msgid "queued"
+msgstr "en file d'attente"
+
+msgctxt "theme"
+msgid "Dark"
+msgstr "Sombre"
+
+msgctxt "theme"
+msgid "Light"
+msgstr "Clair"
