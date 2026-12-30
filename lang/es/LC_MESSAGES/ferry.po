@@ -500,6 +500,9 @@ msgstr "Avisarme cuando una descarga termine o falle"
 msgid "Speed limit…"
 msgstr "Límite de velocidad…"
 
+msgid "Download sequentially"
+msgstr "Descargar en orden"
+
 msgid "Speed limit"
 msgstr "Límite de velocidad"
 

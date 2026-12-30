@@ -37,6 +37,7 @@ pub struct Rec {
     pub retry_at: u64,
     /// A torrent's picked files ("1,3", aria2's indexes), empty = all.
     pub select: String,
+    pub sequential: bool,
     /// A magnet whose files haven't been picked yet (asked again after a restart).
     pub ask: bool,
     /// The debrid service that gave the link (its id), empty = none.
@@ -110,6 +111,7 @@ fn rec_from(v: &Value) -> Option<Rec> {
         tries: n("tries") as u32,
         retry_at: n("retry_at"),
         select: s("select"),
+        sequential: v["sequential"].as_bool().unwrap_or(false),
         ask: v.get("ask").and_then(|x| x.as_bool()).unwrap_or(false),
         via: s("via"),
         group: s("group"),
@@ -128,6 +130,7 @@ fn rec_to(r: &Rec) -> Value {
         "added": r.added, "finished": r.finished, "name": r.name, "path": r.path,
         "total": r.total, "status": r.status, "error": r.error, "origin": r.origin,
         "limit": r.limit, "held": r.held, "slot": r.slot, "tries": r.tries, "retry_at": r.retry_at, "select": r.select, "ask": r.ask, "via": r.via, "group": r.group, "group_name": r.group_name, "base": r.base, "sort": r.sort, "extract": r.extract, "video": r.video, "prio": r.prio,
+        "sequential": r.sequential,
     })
 }
 

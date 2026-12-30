@@ -349,6 +349,8 @@ fn to_row(i: &Item, selected: bool) -> TaskData {
         kind: if i.files.1 > 0 { 8 } else { kind_of(&i.name) },
         selected,
         torrent: i.torrent,
+        can_sequential: i.sequential.is_some(),
+        sequential: i.sequential.unwrap_or_default(),
         via: source_of(i).into(),
         open: false,
         files: ModelRc::default(),
@@ -3968,6 +3970,9 @@ fn main() {
                 }
                 "delete" => ask_remove(&w.unwrap(), &pending, sel, true),
                 "limit" => open_limit(&w.unwrap(), Some(sel)),
+                "sequential-on" | "sequential-off" => {
+                    let _ = tx.send(Cmd::SetSequential(gid, action == "sequential-on"));
+                }
                 "files" => open_files(&w.unwrap(), gid, (*tx).clone()),
                 "hash" => open_hash(&w.unwrap(), &gid),
                 "inspect" => inspect::open(&w.unwrap(), &gid, &item_name(&gid), &tx),

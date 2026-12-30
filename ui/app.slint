@@ -54,6 +54,8 @@ export struct TaskData {
     kind: int,
     selected: bool,
     torrent: bool,
+    can-sequential: bool,
+    sequential: bool,
     // Where it comes from: P2P, a debrid service, or "" for a plain link.
     via: string,
     // A torrent row with its files shown under it (files: that tree).
@@ -1090,6 +1092,7 @@ component MenuRow inherits Rectangle {
     in property <string> keys;
     in property <bool> enabled: true;
     in property <bool> danger;
+    in property <bool> checked;
     callback clicked;
     height: 34px;
     border-radius: 6px;
@@ -1103,6 +1106,7 @@ component MenuRow inherits Rectangle {
         Glyph { width: 14px; text: root.icon; font-size: 13px; color: !root.enabled ? Theme.faint : root.danger ? Theme.bad : Theme.dim; }
         Text { text: root.text; font-size: 14px; color: !root.enabled ? Theme.faint : root.danger ? Theme.bad : Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
         if root.keys != "" : Kbd { y: (parent.height - self.height) / 2; text: root.keys; }
+        if root.checked : Glyph { width: 14px; text: "\u{E73E}"; font-size: 13px; color: Theme.accent; }
     }
 }
 
@@ -1114,6 +1118,8 @@ component MenuSep inherits Rectangle {
 component RowMenu inherits Rectangle {
     in property <int> state;
     in property <bool> torrent;
+    in property <bool> can-sequential;
+    in property <bool> sequential;
     // A torrent's files in one row: no checksum (that's for one file).
     in property <bool> group;
     in property <bool> archive;
@@ -1173,6 +1179,12 @@ component RowMenu inherits Rectangle {
                 }
             }
             MenuRow { icon: "\u{EC4A}"; text: @tr("Speed limit…"); enabled: root.state <= 2; clicked => { root.pick("limit"); } }
+            if root.can-sequential : MenuRow {
+                icon: "\u{E8CB}";
+                text: @tr("Download sequentially");
+                checked: root.sequential;
+                clicked => { root.pick(root.sequential ? "sequential-off" : "sequential-on"); }
+            }
             if root.torrent : MenuRow { icon: "\u{E8FD}"; text: @tr("Choose files…"); enabled: root.state <= 2; clicked => { root.pick("files"); } }
             if !root.group : MenuRow { icon: "\u{E73E}"; text: @tr("Check checksum…"); enabled: root.state == 4; clicked => { root.pick("hash"); } }
             if !root.group : MenuRow { icon: "\u{E9D9}"; text: @tr("Connection details…"); clicked => { root.pick("inspect"); } }
@@ -3773,6 +3785,8 @@ export component AppWindow inherits Window {
     property <string> menu-gid;
     property <int> menu-state;
     property <bool> menu-torrent;
+    property <bool> menu-can-sequential;
+    property <bool> menu-sequential;
     property <bool> menu-group;
     property <bool> menu-archive;
     property <bool> menu-locked;
@@ -4041,16 +4055,18 @@ export component AppWindow inherits Window {
         root.filter = f;
         root.set-filter(f);
     }
-    function open-menu(gid: string, state: int, torrent: bool, group: bool, archive: bool, locked: bool, hoster: bool, prio: int, x: length, y: length) {
-        root.row-context(gid);
-        root.menu-gid = gid;
-        root.menu-group = group;
-        root.menu-archive = archive;
-        root.menu-locked = locked;
-        root.menu-prio = prio;
-        root.menu-hoster = hoster;
-        root.menu-state = state;
-        root.menu-torrent = torrent;
+    function open-menu(row: TaskData, x: length, y: length) {
+        root.row-context(row.gid);
+        root.menu-gid = row.gid;
+        root.menu-group = row.kind == 8;
+        root.menu-archive = row.archive;
+        root.menu-locked = row.locked;
+        root.menu-prio = row.prio;
+        root.menu-hoster = row.hoster;
+        root.menu-state = row.state;
+        root.menu-torrent = row.torrent;
+        root.menu-can-sequential = row.can-sequential;
+        root.menu-sequential = row.sequential;
         root.menu-x = x;
         root.menu-y = y;
         root.show-menu = true;
@@ -4381,9 +4397,9 @@ export component AppWindow inherits Window {
                                 released => { root.row-released(r.gid); }
                                 drag => { root.row-drag(r.gid); }
                                 activated => { root.row-activated(r.gid); }
-                                context(x, y) => { root.open-menu(r.gid, r.state, r.torrent, r.kind == 8, r.archive, r.locked, r.hoster, r.prio, x, y); }
+                                context(x, y) => { root.open-menu(r, x, y); }
                                 quick(a) => { root.row-quick(r.gid, a); }
-                                more(x, y) => { root.open-menu(r.gid, r.state, r.torrent, r.kind == 8, r.archive, r.locked, r.hoster, r.prio, x, y); }
+                                more(x, y) => { root.open-menu(r, x, y); }
                                 expand => { root.row-expand(r.gid); }
                                 fold(i) => { root.row-fold(r.gid, i); }
                                 file-quick(g, a) => { root.row-quick(g, a); }
@@ -4610,6 +4626,8 @@ export component AppWindow inherits Window {
         x: 0; y: 0; width: root.width; height: root.height;
         state: root.menu-state;
         torrent: root.menu-torrent;
+        can-sequential: root.menu-can-sequential;
+        sequential: root.menu-sequential;
         group: root.menu-group;
         archive: root.menu-archive;
         locked: root.menu-locked;

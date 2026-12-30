@@ -39,6 +39,10 @@ pub struct Item {
     pub code: String,
     /// Peer to peer (a torrent or magnet).
     pub torrent: bool,
+    /// The engine knows the actual files, including for a resolved magnet.
+    pub torrent_payload: bool,
+    /// The last confirmed piece order, if this download supports changing it.
+    pub sequential: Option<bool>,
     /// A torrent's info hash ("" otherwise).
     pub info_hash: String,
     /// The debrid service that gave the link (its id), empty = none.
@@ -62,6 +66,13 @@ pub struct Item {
     pub prio: i8,
     /// A failed hoster link that a password might fix.
     pub hoster: bool,
+}
+
+impl Item {
+    fn can_download_sequentially(&self) -> bool {
+        self.torrent_payload && !self.seeder
+            && matches!(self.status.as_str(), "active" | "waiting" | "paused")
+    }
 }
 
 #[derive(Default)]
@@ -118,6 +129,7 @@ pub enum Cmd {
     Inspect(String, Sender<Inspect>),
     /// Download only these files of a torrent (1-based indexes, as aria2 counts).
     SelectFiles(String, Vec<usize>),
+    SetSequential(String, bool),
     /// A magnet paused after its metadata: download these files (all if
     /// empty) and start it.
     StartPicked(String, Vec<usize>),
@@ -399,6 +411,7 @@ pub struct Aria2 {
     url: String,
     secret: String,
     agent: ureq::Agent,
+    sequential_torrents: bool,
 }
 
 /// Where to find the aria2 binary: aria2-next.exe ships next to ferry.exe
@@ -500,6 +513,8 @@ fn parse_item(v: &Value) -> Item {
         limit: 0,
         code: s("errorCode"),
         torrent: v.get("bittorrent").is_some(),
+        torrent_payload: matches!(v.pointer("/bittorrent/mode").and_then(Value::as_str), Some("single" | "multi")),
+        sequential: None,
         info_hash: s("infoHash"),
         via: String::new(),
         group: String::new(),
@@ -647,11 +662,14 @@ impl Aria2 {
         crate::sys::hide_console(&mut cmd);
         let child = cmd.spawn().map_err(|e| format!("aria2 did not start: {e}"))?;
         let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(5)).build();
-        let mut a = Aria2 { child, url: format!("http://127.0.0.1:{port}/jsonrpc"), secret, agent };
+        let mut a = Aria2 { child, url: format!("http://127.0.0.1:{port}/jsonrpc"), secret, agent, sequential_torrents: false };
 
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
-            if a.call("aria2.getVersion", vec![]).is_ok() {
+            if let Ok(info) = a.call("aria2.getVersion", vec![]) {
+                // Stock aria2 uses this option for URI order, not torrent pieces.
+                a.sequential_torrents = info["product"] == "aria2-next"
+                    && info["version"].as_str().is_some_and(|v| crate::update::is_newer(v, "3.1.2"));
                 return Ok(a);
             }
             if let Ok(Some(st)) = a.child.try_wait() {
@@ -786,7 +804,7 @@ pub(crate) fn safe_out(out: &str) -> String {
 /// one that aria2 still remembers (see `add_again`): of any other it would
 /// take the missing pieces for good ones.
 #[allow(clippy::too_many_arguments)]
-fn add_one(a: &Aria2, hist: &mut History, url: &str, dir: &str, out: &str, conns: u32, overwrite: bool, paused: bool, origin: &str, partial: Option<&Path>) -> Option<String> {
+fn add_one(a: &Aria2, hist: &mut History, url: &str, dir: &str, out: &str, conns: u32, overwrite: bool, paused: bool, origin: &str, partial: Option<&Path>, sequential: bool) -> Option<String> {
     let conns = conns.clamp(1, 16);
     let out = &safe_out(out);
     let mut opts = json!({
@@ -812,6 +830,10 @@ fn add_one(a: &Aria2, hist: &mut History, url: &str, dir: &str, out: &str, conns
     } else if url.starts_with("magnet:") {
         // Stop once the metadata is in, so the files can be picked first.
         opts["pause-metadata"] = json!("true");
+    }
+    let sequential = sequential && url.starts_with("magnet:");
+    if sequential && a.sequential_torrents {
+        opts["force-sequential"] = json!("true");
     }
     // A checksum typed in New download: aria2 checks the file when it ends.
     if let Some(c) = take_checksum(url, origin) {
@@ -856,6 +878,7 @@ fn add_one(a: &Aria2, hist: &mut History, url: &str, dir: &str, out: &str, conns
             status: "waiting".into(),
             origin: origin.to_string(),
             ask: meta,
+            sequential,
             tries: if origin.is_empty() { 0 } else { debrid_tries(origin) },
             ..Default::default()
         });
@@ -865,11 +888,14 @@ fn add_one(a: &Aria2, hist: &mut History, url: &str, dir: &str, out: &str, conns
 }
 
 /// Adds a .torrent file (peer to peer).
-fn add_torrent(a: &Aria2, hist: &mut History, path: &Path, dir: &str, conns: u32, paused: bool) -> Result<(), String> {
+fn add_torrent(a: &Aria2, hist: &mut History, path: &Path, dir: &str, conns: u32, paused: bool, sequential: bool) -> Result<(), String> {
     let data = std::fs::read(path).map_err(|e| e.to_string())?;
     let mut opts = json!({ "dir": dir });
     if paused {
         opts["pause"] = json!("true");
+    }
+    if sequential && a.sequential_torrents {
+        opts["force-sequential"] = json!("true");
     }
     // Files picked before adding it; the rest are not downloaded.
     let select = crate::torrent::take_selection(path).map(|(idx, _)| idx.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",")).unwrap_or_default();
@@ -888,6 +914,7 @@ fn add_torrent(a: &Aria2, hist: &mut History, path: &Path, dir: &str, conns: u32
         name,
         status: "waiting".into(),
         select,
+        sequential,
         ..Default::default()
     });
     Ok(())
@@ -939,7 +966,7 @@ fn link_name(url: &str) -> String {
 }
 
 /// Shows the link as "Getting link…" and asks the services in the background.
-fn start_resolve(hist: &mut History, me: &Sender<Cmd>, job: Job) {
+fn start_resolve(hist: &mut History, me: &Sender<Cmd>, job: Job, sequential: bool) {
     let ph = own_id("dbr");
     note_held(&job.url, &ph);
     hist.insert(Rec {
@@ -955,9 +982,31 @@ fn start_resolve(hist: &mut History, me: &Sender<Cmd>, job: Job) {
         group: job.group.as_ref().map(|g| g.0.clone()).unwrap_or_default(),
         group_name: job.group.as_ref().map(|g| g.1.clone()).unwrap_or_default(),
         sort: job.sort_base.clone().unwrap_or_default(),
+        sequential,
         ..Default::default()
     });
     resolve_again(me, ph, job);
+}
+
+fn queue_torrent(a: &Aria2, hist: &mut History, me: &Sender<Cmd>, mut job: Job, sequential: bool) {
+    // A service that already has the torrent gives direct links. Otherwise
+    // it goes peer to peer, with the piece order chosen on the previous try.
+    let path = crate::torrent::path_of(&job.url);
+    let parsed = std::fs::read(&path).ok().and_then(|data| crate::torrent::parse(&data));
+    if let Some(torrent) = parsed.filter(|_| crate::debrid::active() && crate::debrid::torrents()) {
+        job.url = torrent.magnet;
+        job.out.clear();
+        job.torrent = Some(path);
+        start_resolve(hist, me, job, sequential);
+        if let Some(r) = hist.recs.last_mut() {
+            r.name = torrent.name;
+        }
+    } else if let Err(e) = add_torrent(a, hist, &path, &job.dir, job.conns, job.paused, sequential) {
+        failed(hist, own_id("bad"), &job.url, &job.dir, name_from_url(&job.url), job.conns, e);
+        if let Some(r) = hist.recs.last_mut() {
+            r.sequential = sequential;
+        }
+    }
 }
 
 /// Debrid links being tried again: (hoster link, tries so far, the service
@@ -1098,7 +1147,7 @@ fn add_links(a: &Aria2, hist: &mut History, job: &Job, links: Vec<crate::debrid:
         // once (the rest wait, paused, for a free slot).
         let conns = crate::debrid::conns_for(job.conns, l.chunks);
         let wait = !job.paused && crate::debrid::slot(&job.via, &job.url).is_some_and(|(key, n)| busy(hist, &key) >= n as usize);
-        add_one(a, hist, &l.url, &dir, &out, conns, job.overwrite, job.paused || wait, &job.url, None);
+        add_one(a, hist, &l.url, &dir, &out, conns, job.overwrite, job.paused || wait, &job.url, None, false);
         // Size from the service, so the list shows it before aria2 knows.
         if let Some(r) = hist.recs.last_mut().filter(|r| r.url == l.url) {
             if r.total == 0 {
@@ -1275,7 +1324,7 @@ fn free_answer(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, 
             hist.remove(&ph);
             // The guessed name says nothing of the file: the server gives it.
             let out = if job.out == crate::guess_name(&job.url) { "" } else { &job.out };
-            add_one(a, hist, &job.url, &job.dir, out, job.conns, job.overwrite, job.paused, "", None);
+            add_one(a, hist, &job.url, &job.dir, out, job.conns, job.overwrite, job.paused, "", None, false);
         }
         Ok((Page::No(why), _)) => {
             leave();
@@ -1393,7 +1442,7 @@ fn start_folder(hist: &mut History, me: &Sender<Cmd>, gid: &str, job: &Job, link
             _ => job.dir.clone(),
         };
         let one = Job { url: l.url, dir, out: l.name, conns: job.conns, overwrite: job.overwrite, paused: job.paused, sort_base: job.sort_base.clone(), torrent: None, want: vec![], via: String::new(), packed: None, group: group.clone() };
-        start_resolve(hist, me, one);
+        start_resolve(hist, me, one, false);
         if let Some(r) = hist.recs.last_mut() {
             r.total = l.size;
         }
@@ -1479,35 +1528,20 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             let single = urls.len() == 1;
             for u in urls {
                 let out = if single { name.clone().unwrap_or_default() } else { String::new() };
-                if crate::torrent::is_file(&u) {
-                    // A .torrent: a debrid service that already has it gives
-                    // direct links; otherwise it goes peer to peer.
-                    let path = crate::torrent::path_of(&u);
-                    let parsed = std::fs::read(&path).ok().and_then(|d| crate::torrent::parse(&d));
-                    match parsed {
-                        Some(t) if crate::debrid::active() && crate::debrid::torrents() => {
-                            let job = Job { url: t.magnet, dir: dir.clone(), out: String::new(), conns, overwrite, paused, sort_base: sort_base.clone(), torrent: Some(path), want: vec![], via: String::new(), packed: None, group: None };
-                            start_resolve(hist, me, job);
-                            if let Some(r) = hist.recs.last_mut() {
-                                r.name = t.name;
-                            }
-                        }
-                        _ => {
-                            if let Err(e) = add_torrent(a, hist, &path, &dir, conns, paused) {
-                                let gid = own_id("bad");
-                                failed(hist, gid, &u, &dir, name_from_url(&u), conns, e);
-                            }
-                        }
-                    }
-                } else if crate::debrid::is_folder(&u) && !crate::debrid::active() {
+                let torrent_file = crate::torrent::is_file(&u);
+                if crate::debrid::is_folder(&u) && !crate::debrid::active() && !torrent_file {
                     // Without a service it would only download a web page.
                     let gid = own_id("fol");
                     failed(hist, gid, &u, &dir, link_name(&u), conns, crate::debrid::no_folder_service());
-                } else if needs_link(&u) {
+                } else if torrent_file || needs_link(&u) {
                     let job = Job { url: u, dir: dir.clone(), out, conns, overwrite, paused, sort_base: sort_base.clone(), torrent: None, want: vec![], via: String::new(), packed: None, group: None };
-                    start_resolve(hist, me, job);
+                    if torrent_file {
+                        queue_torrent(a, hist, me, job, false);
+                    } else {
+                        start_resolve(hist, me, job, false);
+                    }
                 } else {
-                    add_one(a, hist, &u, &dir, &out, conns, overwrite, paused, "", None);
+                    add_one(a, hist, &u, &dir, &out, conns, overwrite, paused, "", None, false);
                 }
             }
         }
@@ -1535,13 +1569,16 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             match outcome {
                 Outcome::NotHandled => match &job.torrent {
                     Some(path) => {
-                        if let Err(e) = add_torrent(a, hist, path, &job.dir, job.conns, job.paused) {
+                        if let Err(e) = add_torrent(a, hist, path, &job.dir, job.conns, job.paused, old.sequential) {
                             let url = path.to_string_lossy().to_string();
                             failed(hist, ph, &url, &job.dir, name_from_url(&url), job.conns, e);
+                            if let Some(r) = hist.recs.last_mut() {
+                                r.sequential = old.sequential;
+                            }
                         }
                     }
                     None => {
-                        add_one(a, hist, &job.url, &job.dir, &job.out, job.conns, job.overwrite, job.paused, "", None);
+                        add_one(a, hist, &job.url, &job.dir, &job.out, job.conns, job.overwrite, job.paused, "", None, old.sequential);
                     }
                 },
                 Outcome::Links(mut links, svc, packed) => {
@@ -1622,6 +1659,7 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                         via: if free { old.via } else { String::new() },
                         status: "error".into(),
                         error: e,
+                        sequential: old.sequential,
                         group,
                         group_name,
                         sort: job.sort_base.unwrap_or_default(),
@@ -1777,7 +1815,8 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
                         let idx = r.select.split(',').filter_map(|x| x.parse().ok()).collect();
                         crate::torrent::set_selection(&crate::torrent::path_of(&r.url), idx, vec![]);
                     }
-                    handle(a, hist, status, me, Cmd::Add { urls: vec![r.url.clone()], name: None, conns: r.conns, dir: r.dir.clone(), overwrite: false, paused: false, sort_base: None });
+                    let job = Job { url: r.url.clone(), dir: r.dir.clone(), sort_base: None, ..job_of(&r) };
+                    queue_torrent(a, hist, me, job, r.sequential);
                     continue;
                 }
                 // A folder that had no service to read it, or a page of
@@ -1931,6 +1970,28 @@ fn handle(a: &Aria2, hist: &mut History, status: &HashMap<String, String>, me: &
             hist.touch();
             if running {
                 let _ = a.call("aria2.unpause", vec![json!(gid)]);
+            }
+        }
+        Cmd::SetSequential(gid, enabled) => {
+            if !a.sequential_torrents {
+                return;
+            }
+            let Some(rec) = hist.get_mut(&gid) else { return };
+            let state = a.call("aria2.tellStatus", vec![json!(gid), json!(["status", "bittorrent", "files", "seeder"])]);
+            if !state.as_ref().is_ok_and(|v| parse_item(v).can_download_sequentially()) {
+                return;
+            }
+            let value = enabled.to_string();
+            let result = a.call("aria2.changeOption", vec![json!(gid), json!({"force-sequential": value})])
+                .and_then(|_| a.call("aria2.getOption", vec![json!(gid)]));
+            match result {
+                Ok(options) if options["force-sequential"] == value => {
+                    rec.sequential = enabled;
+                    hist.touch();
+                    let _ = a.call("aria2.saveSession", vec![]);
+                }
+                Ok(_) => eprintln!("Ferry: aria2 did not confirm the torrent's sequential download setting"),
+                Err(e) => eprintln!("Ferry: could not change the torrent's sequential download setting: {e}"),
             }
         }
         Cmd::StartPicked(gid, idx) => {
@@ -2259,7 +2320,7 @@ fn go_on_with(a: &Aria2, hist: &mut History, job: &Job, old: &Rec, l: &crate::de
     }
     let gid = path
         .filter(|_| st["status"] == "error" && same && some)
-        .and_then(|p| add_one(a, hist, &l.url, &old.dir, &old.out, conns, false, false, &job.url, Some(&p)));
+        .and_then(|p| add_one(a, hist, &l.url, &old.dir, &old.out, conns, false, false, &job.url, Some(&p), false));
     // Now the new one has the pieces.
     if !st.is_null() {
         forget_removed(std::slice::from_ref(&old.gid));
@@ -2303,7 +2364,7 @@ fn add_again(a: &Aria2, hist: &mut History, r: &Rec) -> Option<String> {
     if partial.is_none() {
         forget(); // no file to go on with: its pieces are worth nothing
     }
-    let gid = add_one(a, hist, &r.url, &r.dir, &r.out, r.conns, false, false, &r.origin, partial.as_deref());
+    let gid = add_one(a, hist, &r.url, &r.dir, &r.out, r.conns, false, false, &r.origin, partial.as_deref(), r.sequential);
     if partial.is_some() {
         forget(); // now the new one has the pieces
     }
@@ -2659,6 +2720,9 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
             it.prio = rec.prio;
             it.via = via_of(rec);
             it.group = rec.group.clone();
+            if a.sequential_torrents && it.can_download_sequentially() {
+                it.sequential = Some(rec.sequential);
+            }
             if rec.slot && it.status == "paused" {
                 it.status = "waiting".into();
                 it.error = format!("slot:{}", crate::debrid::Svc::from_id(&rec.via).map(|s| s.name()).unwrap_or("debrid"));
@@ -2752,6 +2816,8 @@ fn merge(a: &Aria2, hist: &mut History, snap: Snapshot) -> Snapshot {
         followed_by: None,
         code: String::new(),
         torrent: crate::torrent::is_file(&r.url) || r.url.starts_with("magnet:") || r.origin.starts_with("magnet:"),
+        torrent_payload: false,
+        sequential: None,
         info_hash: String::new(),
         via: via_of(r),
         prio: r.prio,
@@ -3236,5 +3302,24 @@ mod tests {
         assert_eq!(name_from_url("magnet:?xt=urn:btih:abc"), "magnet");
         assert_eq!(name_from_url("magnet:?dn=100%25"), "100%");
         assert_eq!(name_from_url("https://x.com/a/file.zip?k=1"), "file.zip");
+    }
+
+    #[test]
+    fn sequential_requires_unfinished_torrent_payload() {
+        let mut magnet = json!({
+            "status": "active",
+            "files": [{"path": "named-magnet.bin"}],
+            "bittorrent": {"info": {"name": "named-magnet.bin"}}
+        });
+        // aria2-next can already report a name and path before it has metadata.
+        assert!(!parse_item(&magnet).can_download_sequentially());
+        magnet["bittorrent"]["mode"] = json!("single");
+        assert!(parse_item(&magnet).can_download_sequentially());
+        magnet["status"] = json!("paused");
+        assert!(parse_item(&magnet).can_download_sequentially());
+        magnet["status"] = json!("active");
+        magnet["seeder"] = json!("true");
+        assert!(!parse_item(&magnet).can_download_sequentially());
+        assert!(!parse_item(&json!({"status": "active"})).can_download_sequentially());
     }
 }
