@@ -370,6 +370,9 @@ msgstr "Télécharger ainsi désormais, sans demander"
 msgid "Download playlist"
 msgstr "Télécharger la liste de lecture"
 
+msgid "Download sequentially"
+msgstr "Télécharger dans l'ordre"
+
 msgid "Download video"
 msgstr "Télécharger la vidéo"
 
@@ -548,7 +551,7 @@ msgid "Going to sleep in {} s"
 msgstr "Mise en veille dans {} s"
 
 msgid "High"
-msgstr "Élevée"
+msgstr "Haute"
 
 msgid "Hoster links you paste or send with the right-click menu download through your premium account: the first service that supports the host, then the next one if it fails. Downloads caught from the browser go direct. Keys are stored encrypted on this PC."
 msgstr "Les liens d'hébergeurs que vous collez ou envoyez avec le menu contextuel se téléchargent via votre compte premium : le premier service qui prend en charge l'hôte, puis le suivant en cas d'échec. Les téléchargements interceptés depuis le navigateur vont directement. Les clés sont stockées de manière chiffrée sur ce PC."

@@ -1139,7 +1139,7 @@ component RowMenu inherits Rectangle {
         }
     }
     Rectangle {
-        width: 268px;
+        width: 284px;
         height: col.preferred-height;
         x: max(6px, min(root.px, root.width - self.width - 6px));
         y: min(root.py, root.height - self.height - 6px);
@@ -1180,7 +1180,7 @@ component RowMenu inherits Rectangle {
             }
             MenuRow { icon: "\u{EC4A}"; text: @tr("Speed limit…"); enabled: root.state <= 2; clicked => { root.pick("limit"); } }
             if root.can-sequential : MenuRow {
-                icon: "\u{E8CB}";
+                icon: "\u{E896}";
                 text: @tr("Download sequentially");
                 checked: root.sequential;
                 clicked => { root.pick(root.sequential ? "sequential-off" : "sequential-on"); }
@@ -3721,7 +3721,8 @@ export component AppWindow inherits Window {
     preferred-width: 1060px;
     preferred-height: 660px;
     min-width: 900px;
-    min-height: 500px;
+    // The longest menu (a torrent's) fits whole.
+    min-height: 520px;
     background: Theme.bg;
     default-font-family: Theme.text-font;
     default-font-size: 14px;
