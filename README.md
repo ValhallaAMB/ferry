@@ -50,7 +50,7 @@ An extension for **Chrome, Edge, Brave, Vivaldi, Opera and Firefox** hands each 
 <td valign="top">
 
 ### 🧲 Torrents too
-Magnet links and `.torrent` files, peer to peer. Pick only the files you want; they stop when they're complete, or keep sharing up to a ratio or a time you choose. DHT, peer exchange and encryption-only in Settings, and peers, trackers and upload in the details. Ferry can also be the program that opens them.
+Magnet links and `.torrent` files, peer to peer. Pick only the files you want, or download in order, from start to end; they stop when they're complete, or keep sharing up to a ratio or a time you choose. DHT, peer exchange and encryption-only in Settings, and peers, trackers and upload in the details. Ferry can also be the program that opens them.
 
 </td>
 <td valign="top">
@@ -84,7 +84,7 @@ An optional add-on (yt-dlp, ffmpeg and Deno, installed from *Settings → Video*
 <td valign="top">
 
 ### 🔄 Updates itself, stays out of the way
-New versions install in one click, checked against the release's checksums; the download engine and the video add-on keep themselves up to date too. It lives in the tray, opens instantly, and comes in light, dark or system theme, in English and Spanish. No account, no ads, no telemetry.
+New versions install in one click, checked against the release's checksums; the download engine and the video add-on keep themselves up to date too. It lives in the tray, opens instantly, and comes in light, dark or system theme, in English, Spanish and French. No account, no ads, no telemetry.
 
 </td>
 </tr>
@@ -210,7 +210,7 @@ The short version; the full, detailed one (in Spanish) is [ROADMAP.md](ROADMAP.m
 - [ ] The extension in the Chrome Web Store and Edge Add-ons
 
 **Torrents and debrid**
-- [x] Magnets and `.torrent` files, picking files, seeding up to a ratio or time
+- [x] Magnets and `.torrent` files, picking files, downloading in order, seeding up to a ratio or time
 - [x] Real-Debrid, AllDebrid, Premiumize and TorBox, with fallback between them and their limits respected
 - [x] Debrid-Link
 - [x] Folder links (MEGA, 1fichier…) through Real-Debrid or AllDebrid, and password-protected links
@@ -222,7 +222,7 @@ The short version; the full, detailed one (in Spanish) is [ROADMAP.md](ROADMAP.m
 
 **Polish**
 - [x] Installer, one-click updates, light, dark and system themes
-- [x] English and Spanish
+- [x] English, Spanish and French
 - [ ] More languages, translated by the community: [add yours with one file](lang/README.md)
 - [ ] A code-signed `ferry.exe`
 - [x] **Linux**, as an AppImage that updates itself
