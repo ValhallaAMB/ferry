@@ -370,6 +370,9 @@ msgstr ""
 msgid "Download playlist"
 msgstr ""
 
+msgid "Download sequentially"
+msgstr ""
+
 msgid "Download video"
 msgstr ""
 
